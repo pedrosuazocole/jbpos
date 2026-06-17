@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JBPOS - Clientes</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <div class="app-container">
+        <header class="top-bar glass-panel">
+            <div class="logo-area">
+                <div class="logo-icon" style="background-color:#8b5cf6;"><i data-lucide="users"></i></div>
+                <h1 class="logo-text">CLIENTES</h1>
+            </div>
+            <nav class="main-nav">
+                <a href="/" class="nav-link">Caja</a>
+                <a href="/productos" class="nav-link">Productos</a>
+                <a href="/ventas" class="nav-link">Ventas</a>
+                <a href="/compras" class="nav-link">Compras</a>
+                <a href="/clientes" class="nav-link active">Clientes</a>
+                <a href="/empresa" class="nav-link">Empresa</a>
+            </nav>
+            <div class="clock-area">
+                <i data-lucide="clock"></i>
+                <span id="current-time"></span>
+                <a href="/logout" class="btn-logout-header" title="Cerrar sesión"><i data-lucide="log-out" style="width:18px;height:18px;"></i></a>
+            </div>
+        </header>
+
+        <main class="catalog-main glass-panel">
+            <div class="catalog-toolbar">
+                <h2 style="font-size:1.25rem;font-weight:700;color:#111827;"><i data-lucide="users" style="width:20px;"></i> Catálogo de Clientes</h2>
+                <div class="catalog-toolbar-actions">
+                    <div class="catalogo-search-wrap" style="max-width:300px;">
+                        <i data-lucide="search"></i>
+                        <input type="text" id="cliente-search" placeholder="Buscar cliente..." oninput="filtrarClientes()">
+                    </div>
+                    <a href="/clientes/nuevo" class="btn-primary" style="text-decoration:none;padding:0.5rem 1rem;"><i data-lucide="plus"></i> Nuevo Cliente</a>
+                </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap:1rem; padding:1.5rem;">
+                {% for c in clientes %}
+                <div class="cliente-card" data-nombre="{{ c.nombre.lower() }}" data-rtn="{{ c.rtn or '' }}" data-tel="{{ c.telefono or '' }}">
+                    <div style="display:flex; align-items:center; gap:1rem; margin-bottom:0.75rem;">
+                        <div style="width:48px;height:48px;border-radius:50%;background:#ede9fe;display:flex;align-items:center;justify-content:center;color:#8b5cf6;font-weight:700;font-size:1.25rem;">{{ c.nombre[0] }}</div>
+                        <div style="flex:1;">
+                            <strong style="font-size:1rem;">{{ c.nombre }}</strong>
+                            <div style="font-size:0.8rem;color:#6b7280;">{{ c.tipo or 'Minorista' }}{% if c.rtn %} • {{ c.rtn }}{% endif %}</div>
+                        </div>
+                        <a href="/clientes/{{ c.id }}/editar" class="btn-icon"><i data-lucide="edit" style="width:16px;"></i></a>
+                    </div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; font-size:0.85rem;">
+                        <div><i data-lucide="phone" style="width:14px;color:#9ca3af;"></i> {{ c.telefono or '—' }}</div>
+                        <div><i data-lucide="mail" style="width:14px;color:#9ca3af;"></i> {{ c.email or '—' }}</div>
+                    </div>
+                    <div style="display:flex; gap:1rem; margin-top:0.75rem; padding-top:0.75rem; border-top:1px solid #f1f5f9;">
+                        <div><span style="font-size:0.75rem;color:#6b7280;">Límite Crédito</span><br><strong>L. {{ "%.2f"|format(c.limite_credito or 0) }}</strong></div>
+                        <div><span style="font-size:0.75rem;color:#6b7280;">Saldo Pendiente</span><br><strong style="color:#ef4444;">L. {{ "%.2f"|format(c.saldo_pendiente or 0) }}</strong></div>
+                        <div><span style="font-size:0.75rem;color:#6b7280;">Puntos</span><br><strong>{{ c.puntos_acumulados or 0 }}</strong></div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% if not clientes %}
+            <div style="text-align:center;padding:3rem;color:#9ca3af;">
+                <i data-lucide="users" style="width:64px;height:64px;margin-bottom:1rem;opacity:0.4;"></i>
+                <p style="font-size:1.125rem;">No hay clientes registrados</p>
+                <a href="/clientes/nuevo" class="btn-primary" style="display:inline-flex;margin-top:1rem;text-decoration:none;padding:0.5rem 1rem;"><i data-lucide="plus"></i> Crear primer cliente</a>
+            </div>
+            {% endif %}
+        </main>
+    </div>
+
+    <style>
+        .cliente-card {
+            background: white; border-radius:0.75rem; padding:1.25rem;
+            box-shadow:0 1px 3px rgba(0,0,0,0.1); border:1px solid #e5e7eb;
+            transition: box-shadow 0.2s;
+        }
+        .cliente-card:hover { box-shadow:0 4px 12px rgba(0,0,0,0.1); }
+        .cliente-card.hidden { display:none; }
+        .nav-link.active { background:#ede9fe; color:#7c3aed; }
+    </style>
+    <script>
+        lucide.createIcons();
+        setInterval(() => {
+            const el = document.getElementById('current-time');
+            if (el) el.textContent = new Date().toLocaleDateString('es-ES', { year:'numeric', month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' });
+        }, 1000);
+        function filtrarClientes() {
+            const q = document.getElementById('cliente-search').value.toLowerCase();
+            document.querySelectorAll('.cliente-card').forEach(c => {
+                const match = c.dataset.nombre.includes(q) || c.dataset.rtn.includes(q) || c.dataset.tel.includes(q);
+                c.classList.toggle('hidden', !match && q.length > 0);
+            });
+        }
+    </script>
+</body>
+</html>

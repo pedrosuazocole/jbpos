@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JBPOS - Inventario</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- TOP BAR -->
+        <header class="top-bar glass-panel">
+            <div class="logo-area">
+                <div class="logo-icon" style="background-color: var(--accent-green);"><i data-lucide="boxes"></i></div>
+                <h1 class="logo-text">INVENTARIO</h1>
+            </div>
+            <nav class="main-nav">
+                <a href="/" class="nav-link">Caja</a>
+                <a href="/productos" class="nav-link active">Productos</a>
+                <a href="/productos/checador-precios" class="nav-link" title="Checador de precios"><i data-lucide="search" style="width:16px;vertical-align:middle;"></i> Precios</a>
+                <a href="#" class="nav-link">Ventas</a>
+                                <a href="/compras" class="nav-link">Compras</a>
+<a href="/empresa" class="nav-link">Empresa</a>
+                <a href="#" class="nav-link">Usuarios</a>
+            </nav>
+            <div class="clock-area">
+                <i data-lucide="clock"></i>
+                <span id="current-time"></span>
+                <a href="/logout" class="btn-logout-header" title="Cerrar sesión"><i data-lucide="log-out" style="width:18px;height:18px;"></i></a>
+            </div>
+        </header>
+
+        <!-- STATS ROW -->
+        <div class="dashboard-cards">
+            <div class="card glass-panel">
+                <div class="card-icon"><i data-lucide="package"></i></div>
+                <div class="card-info">
+                    <h3>Total Productos</h3>
+                    <p id="stat-total-productos">0</p>
+                </div>
+            </div>
+            <div class="card glass-panel">
+                <div class="card-icon" style="color: var(--accent-blue); background: #eff6ff;"><i data-lucide="trending-down"></i></div>
+                <div class="card-info">
+                    <h3>Costo de Inventario</h3>
+                    <p id="stat-costo">L. 0.00</p>
+                </div>
+            </div>
+            <div class="card glass-panel">
+                <div class="card-icon" style="color: var(--accent-green); background: #ecfdf5;"><i data-lucide="trending-up"></i></div>
+                <div class="card-info">
+                    <h3>Ventas Esperadas</h3>
+                    <p id="stat-ventas">L. 0.00</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- CATALOG AREA -->
+        <main class="catalog-main glass-panel">
+            <div class="catalog-toolbar">
+                <div class="catalog-search">
+                    <i data-lucide="search"></i>
+                    <input type="text" id="inv-search" placeholder="Buscar producto por código o nombre..." autocomplete="off">
+                </div>
+                <div class="catalog-toolbar-actions">
+                    <span class="catalog-count" id="catalog-count">0 productos</span>
+                    <button class="btn-view active" id="btn-grid" title="Vista cuadrícula"><i data-lucide="grid-3x3"></i></button>
+                    <button class="btn-view" id="btn-list" title="Vista lista"><i data-lucide="list"></i></button>
+                    <a href="/productos/nuevo" class="btn-primary" id="btn-nuevo" style="text-decoration:none;">
+                        <i data-lucide="plus"></i> Nuevo
+                    </a>
+                </div>
+            </div>
+
+            <!-- GRID VIEW -->
+            <div class="catalog-grid" id="catalog-grid">
+                <!-- Cards populated via JS -->
+            </div>
+
+            <!-- LIST VIEW (hidden by default) -->
+            <div class="catalog-list" id="catalog-list" style="display:none;">
+                <table class="modern-table">
+                    <thead>
+                        <tr>
+                            <th></th>
+                            <th>CÓDIGO</th>
+                            <th>DESCRIPCIÓN</th>
+                            <th>CATEGORÍA</th>
+                            <th>STOCK</th>
+                            <th>P. COMPRA</th>
+                            <th>P. VENTA</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="inventory-tbody"></tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/inventario.js') }}"></script>
+    <script>lucide.createIcons();</script>
+</body>
+</html>

@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JBPOS - Punto de Venta</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <!-- Google Fonts for modern typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        .pay-method-btn {
+            display: flex; flex-direction: column; align-items: center; justify-content: center; 
+            padding: 0.5rem 1rem; min-width: 80px; cursor: pointer; border-radius: 6px;
+            border: 2px solid transparent; transition: all 0.2s; position: relative;
+        }
+        .pay-method-btn:hover { background: #e5e7eb; }
+        .pay-method-btn.active { background: #eff6ff; border-color: #3b82f6; }
+        .pay-method-btn .pay-badge {
+            position: absolute; top: -5px; left: -5px; background: white; border: 1px solid #d1d5db;
+            font-size: 0.65rem; padding: 0 4px; border-radius: 4px; font-weight: 600; color: #4b5563; box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+        .pay-method-btn i { width: 28px; height: 28px; margin-bottom: 0.25rem; }
+        .pay-method-btn span { font-size: 0.75rem; font-weight: 600; color: #374151; }
+        
+        #efectivo-pagar:hover, #efectivo-cancel-btn:hover { background-color: #f3f4f6 !important; }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- TOP BAR -->
+        <header class="top-bar glass-panel">
+            <div class="logo-area">
+                <div class="logo-icon"><i data-lucide="store"></i></div>
+                <h1 class="logo-text">JBPOS</h1>
+            </div>
+            <nav class="main-nav">
+                <a href="/" class="nav-link">Caja</a>
+                <a href="/productos" class="nav-link">Productos</a>
+                <a href="/ventas" class="nav-link">Ventas</a>
+                <a href="/compras" class="nav-link">Compras</a>
+                <a href="/clientes" class="nav-link">Clientes</a>
+                <a href="/empresa" class="nav-link">Empresa</a>
+            </nav>
+            <div class="user-info" style="display:flex; gap:1.5rem; align-items:center;">
+                <div style="display:flex; align-items:center; gap:0.5rem; font-size:0.8rem;">
+                    <i data-lucide="user" style="width:16px;"></i>
+                    <span>Cajero Principal</span>
+                </div>
+                <a href="/productos" style="background:#f3f4f6; color:#374151; padding:0.25rem 0.6rem; border-radius:4px; text-decoration:none; display:flex; align-items:center; gap:0.3rem; font-size:0.75rem; font-weight:500; border:1px solid #d1d5db;">
+                    <i data-lucide="arrow-right" style="width:14px;"></i> Productos
+                </a>
+            </div>
+            <div class="document-type-selector" style="display:flex; align-items:center; gap:0.3rem; background:white; padding:0.25rem 0.5rem; border-radius:6px; border:1px solid #d1d5db; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+                <input type="checkbox" id="print-document" checked style="width:14px; height:14px; cursor:pointer; accent-color:#0ea5e9;">
+                <label for="print-document" style="font-size:0.75rem; font-weight:500; color:#374151; cursor:pointer; margin-right:0.3rem;">Impr.:</label>
+                
+                <div style="display:flex; align-items:center; background:#f9fafb; border:1px solid #e5e7eb; border-radius:4px; padding:0.15rem 0.4rem;">
+                    <i data-lucide="file-text" style="width:14px; color:#0ea5e9; margin-right:0.25rem;"></i>
+                    <select id="doc-type-select" style="background:transparent; border:none; font-size:0.75rem; font-weight:600; color:#111827; outline:none; cursor:pointer; padding:0.1rem;">
+                        <option value="ticket">TICKET</option>
+                        <option value="factura">FACTURA</option>
+                        <option value="nota_venta">N/VENTA</option>
+                    </select>
+                </div>
+            </div>
+            <div class="clock-area" style="font-size:0.75rem;">
+                <i data-lucide="clock" style="width:14px;"></i>
+                <span id="current-time">14 de jun de 2026 02:48 p. m.</span>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <!-- LEFT PANEL: TICKET & SEARCH -->
+            <section class="left-panel">
+                <div class="ticket-area glass-panel">
+                    <div class="table-header">
+                        <div class="col-codigo">CÓDIGO</div>
+                        <div class="col-desc">DESCRIPCIÓN</div>
+                        <div class="col-cant">CANT</div>
+                        <div class="col-precio">PRECIO</div>
+                        <div class="col-desc-pct">DESC</div>
+                        <div class="col-importe">IMPORTE</div>
+                        <div class="col-action"></div>
+                    </div>
+                    <div class="ticket-items" id="ticket-items">
+                        <!-- Items will be injected here via JS -->
+                        <div class="empty-state" id="empty-state">
+                            <i data-lucide="shopping-cart"></i>
+                            <p>Ticket vacío</p>
+                            <small>Escanee código de barras o use Alt+P para catálogo</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="search-area glass-panel">
+                    <i data-lucide="barcode"></i>
+                    <input type="text" id="search-input" placeholder="Escanee o escriba nombre/código... (Enter = agrega 1º resultado)" autocomplete="off">
+                </div>
+                
+                <!-- NEW: Ticket Info and Comments -->
+                <div class="ticket-footer-area glass-panel" style="display:flex; gap:0.75rem; margin-top:0.4rem; padding:0.5rem 0.75rem; align-items:center;">
+                    <div style="display:flex; flex-direction:column; min-width:80px; border-right:1px solid #e5e7eb; padding-right:0.75rem;">
+                        <span style="font-size:0.65rem; color:#6b7280; font-weight:600; letter-spacing:0.05em;">TICKET</span>
+                        <strong style="font-size:1.1rem; color:#111827;"># 0004</strong>
+                    </div>
+                    <div style="flex:1;">
+                        <span style="font-size:0.65rem; color:#6b7280; font-weight:600; letter-spacing:0.05em;">COMENTARIOS / NOTAS</span>
+                        <input type="text" id="ticket-comentario" placeholder="Notas de venta..." style="width:100%; border:1px solid #d1d5db; border-radius:4px; padding:0.3rem 0.5rem; font-size:0.8rem; outline:none; background:#f9fafb;">
+                    </div>
+                </div>
+            </section>
+
+            <!-- RIGHT PANEL: TOTALS & ACTIONS -->
+            <aside class="right-panel">
+                <div class="totals-area gradient-panel">
+                    <div class="total-label">TOTAL A COBRAR</div>
+                    <div class="total-amount" id="total-amount">L.0.00</div>
+                    <div style="margin-top:0.4rem; padding-top:0.4rem; border-top:1px solid rgba(255,255,255,0.2);">
+                        <div class="subtotal-row" style="margin-bottom:0.25rem;">
+                            <span>Subtotal</span>
+                            <span id="subtotal-amount">L.0.00</span>
+                        </div>
+                        <div class="subtotal-row">
+                            <span>Impuesto (ISV 15%)</span>
+                            <span id="tax-amount">L.0.00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="cliente-info" class="cliente-badge" style="display:none;">
+                    <i data-lucide="user-check"></i> <span id="cliente-name"></span>
+                </div>
+
+                <button class="btn-cobrar" id="btn-cobrar">
+                    <i data-lucide="credit-card"></i> Cobrar <span class="badge">F12</span>
+                </button>
+
+                <div class="action-grid glass-panel">
+                    <button class="btn-action" id="btn-cliente"><i data-lucide="users"></i> Cliente <span class="badge">F4</span></button>
+                    <button class="btn-action" id="btn-cantidad"><i data-lucide="hash"></i> Cantidad <span class="badge">F3</span></button>
+                    <button class="btn-action" id="btn-descuento"><i data-lucide="percent"></i> % Descuento <span class="badge">F5</span></button>
+                    <button class="btn-action active-outline" id="btn-catalogo"><i data-lucide="book-open"></i> Catálogo <span class="badge">Alt+P</span></button>
+                    <button class="btn-action" id="btn-generico"><i data-lucide="plus"></i> Genérico <span class="badge">F2</span></button>
+                    <button class="btn-action" id="btn-espera"><i data-lucide="clock"></i> Espera</button>
+                    <button class="btn-action" id="btn-retomar"><i data-lucide="rotate-ccw"></i> Retomar</button>
+                    <button class="btn-action" id="btn-turno"><i data-lucide="dollar-sign"></i> Turno <span class="badge">F8</span></button>
+                    <button class="btn-action" id="btn-efectivo"><i data-lucide="banknote"></i> Efectivo</button>
+                    <button class="btn-action" id="btn-precios"><i data-lucide="tag"></i> Cambiar precio</button>
+                    <button class="btn-action" id="btn-cotizar-action"><i data-lucide="file-text"></i> Cotizar</button>
+                    <button class="btn-action" id="btn-apartado"><i data-lucide="package"></i> Apartado</button>
+                    <button class="btn-action" id="btn-devolucion"><i data-lucide="corner-up-left"></i> Devol. <span class="badge">F9</span></button>
+                    <button class="btn-action" id="btn-puntos"><i data-lucide="star"></i> Puntos</button>
+                    <button class="btn-action" id="btn-cupon"><i data-lucide="ticket"></i> Cupón</button>
+                </div>
+
+                <a href="/logout" class="btn-logout glass-panel" style="text-decoration:none; display:flex; justify-content:center; align-items:center;">
+                    <i data-lucide="log-out"></i> Cerrar Sesión
+                </a>
+            </aside>
+        </main>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container"></div>
+
+    <!-- MODAL: Cliente (con autocomplete desde tabla clientes) -->
+    <div class="modal-overlay" id="cliente-modal">
+        <div class="modal-content glass-panel" style="width: 480px; padding: 1.5rem;">
+            <div class="modal-header">
+                <h2>Seleccionar Cliente</h2>
+                <button class="btn-close" id="cliente-cancel"><i data-lucide="x"></i></button>
+            </div>
+            <div class="form-group" style="margin-top: 1rem;">
+                <label>Buscar Cliente</label>
+                <input type="text" id="cliente-input" placeholder="Nombre, RTN o teléfono..." autocomplete="off">
+                <div id="cliente-results" style="margin-top:0.5rem; max-height:250px; overflow-y:auto; display:none; border:1px solid #e5e7eb; border-radius:6px;"></div>
+            </div>
+            <div style="margin-top:0.75rem; display:flex; justify-content:space-between; font-size:0.85rem; color:#6b7280;">
+                <span id="cliente-saldo-info"></span>
+                <span id="cliente-puntos-info"></span>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" id="cliente-cancel-btn">Cancelar</button>
+                <button class="btn-secondary" id="cliente-clear-btn" style="display:none;"><i data-lucide="x"></i> Quitar cliente</button>
+                <button class="btn-primary" id="cliente-ok"><i data-lucide="check"></i> Aceptar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Cantidad -->
+    <div class="modal-overlay" id="cantidad-modal">
+        <div class="modal-content glass-panel" style="width: 350px; padding: 1.5rem;">
+            <div class="modal-header">
+                <h2>Cambiar Cantidad</h2>
+                <button class="btn-close" id="cantidad-cancel"><i data-lucide="x"></i></button>
+            </div>
+            <div class="form-group" style="margin-top: 1rem;">
+                <label>Cantidad</label>
+                <input type="number" id="cantidad-input" min="1" value="1">
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" id="cantidad-cancel-btn">Cancelar</button>
+                <button class="btn-primary" id="cantidad-ok"><i data-lucide="check"></i> Aceptar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Descuento -->
+    <div class="modal-overlay" id="descuento-modal">
+        <div class="modal-content glass-panel" style="width: 400px; padding: 1.5rem;">
+            <div class="modal-header">
+                <h2>Aplicar Descuento</h2>
+                <button class="btn-close" id="descuento-cancel"><i data-lucide="x"></i></button>
+            </div>
+            <div style="margin-top: 1rem;">
+                <div style="display:flex; gap:1rem; margin-bottom:1rem;">
+                    <label style="display:flex; align-items:center; gap:0.5rem; font-size:0.875rem;">
+                        <input type="radio" name="desc-tipo" value="item" checked> Al ítem seleccionado
+                    </label>
+                    <label style="display:flex; align-items:center; gap:0.5rem; font-size:0.875rem;">
+                        <input type="radio" name="desc-tipo" value="ticket"> A todo el ticket
+                    </label>
+                </div>
+                <div class="form-group">
+                    <label for="descuento-input">Descuento % (ítem seleccionado):</label>
+                    <input type="number" id="descuento-input" min="0" max="100" value="0" step="0.5">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" id="descuento-cancel-btn">Cancelar</button>
+                <button class="btn-primary" id="descuento-ok"><i data-lucide="check"></i> Aplicar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Catálogo -->
+    <div class="modal-overlay" id="catalogo-modal">
+        <div class="modal-content glass-panel catalogo-modal-content">
+            <div class="modal-header">
+                <h2>Catálogo de Productos</h2>
+                <div class="catalogo-search-wrap">
+                    <i data-lucide="search"></i>
+                    <input type="text" id="catalogo-search" placeholder="Buscar producto...">
+                </div>
+                <button class="btn-close" id="catalogo-close"><i data-lucide="x"></i></button>
+            </div>
+            <div class="catalogo-grid" id="catalogo-grid">
+                <!-- Products rendered via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Genérico -->
+    <div class="modal-overlay" id="generico-modal">
+        <div class="modal-content glass-panel" style="width: 420px; padding: 1.5rem;">
+            <div class="modal-header">
+                <h2>Producto Genérico</h2>
+                <button class="btn-close" id="generico-cancel"><i data-lucide="x"></i></button>
+            </div>
+            <div style="margin-top: 1rem;">
+                <div class="form-group">
+                    <label>Nombre del Producto</label>
+                    <input type="text" id="generico-input-nombre" placeholder="Ej. Producto Varios">
+                </div>
+                <div class="form-group" style="margin-top: 1rem;">
+                    <label>Precio</label>
+                    <input type="number" id="generico-input-precio" min="0" step="0.01" value="0" placeholder="0.00">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" id="generico-cancel-btn">Cancelar</button>
+                <button class="btn-primary" id="generico-ok"><i data-lucide="check"></i> Agregar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Efectivo / Pago -->
+    <div class="modal-overlay" id="efectivo-modal">
+        <div class="modal-content" style="width: 900px; padding: 0; overflow: hidden; background: white; border-radius: 8px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);">
+            
+            <!-- Barra de Métodos de Pago -->
+            <div style="display:flex; border-bottom: 1px solid #e5e7eb; background: #f9fafb; padding: 0.75rem 0.5rem; gap: 0.5rem;">
+                <div class="pay-method-btn active" data-method="efectivo">
+                    <span class="pay-badge">F1</span>
+                    <i data-lucide="banknote" style="color: #22c55e;"></i>
+                    <span>Efect.</span>
+                </div>
+                <div class="pay-method-btn" data-method="debito">
+                    <span class="pay-badge">F2</span>
+                    <i data-lucide="credit-card" style="color: #3b82f6;"></i>
+                    <span>T. Débito</span>
+                </div>
+                <div class="pay-method-btn" data-method="credito">
+                    <span class="pay-badge">F3</span>
+                    <i data-lucide="credit-card" style="color: #0284c7;"></i>
+                    <span>T. Crédito</span>
+                </div>
+                <div class="pay-method-btn" data-method="transferencia">
+                    <span class="pay-badge">F4</span>
+                    <i data-lucide="arrow-right-left" style="color: #64748b;"></i>
+                    <span>Transfe.</span>
+                </div>
+                <div class="pay-method-btn" data-method="cheque">
+                    <span class="pay-badge">F5</span>
+                    <i data-lucide="mail" style="color: #475569;"></i>
+                    <span>Cheque</span>
+                </div>
+                <div class="pay-method-btn" data-method="credito-tienda">
+                    <span class="pay-badge">F6</span>
+                    <i data-lucide="file-text" style="color: #059669;"></i>
+                    <span>Crédito</span>
+                </div>
+                <div class="pay-method-btn" data-method="combinado">
+                    <span class="pay-badge">F7</span>
+                    <i data-lucide="layers" style="color: #0ea5e9;"></i>
+                    <span>Combinado</span>
+                </div>
+                <div class="pay-method-btn" data-method="apartar">
+                    <span class="pay-badge">F8</span>
+                    <i data-lucide="shopping-bag" style="color: #16a34a;"></i>
+                    <span>Apartar</span>
+                </div>
+                <div class="pay-method-btn" data-method="monedero">
+                    <span class="pay-badge">F9</span>
+                    <i data-lucide="wallet" style="color: #e11d48;"></i>
+                    <span>Monedero</span>
+                </div>
+            </div>
+
+            <!-- Total Banner Verde -->
+            <div style="background-color: #22c55e; color: white; text-align: center; padding: 2rem; border-bottom: 1px solid #16a34a;">
+                <div id="efectivo-total" style="font-size: 4.5rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1;">L 0.00</div>
+            </div>
+
+            <div style="padding: 2.5rem 3rem;">
+                <!-- Recibe & Cambio -->
+                <div style="display: grid; grid-template-columns: 1fr; gap: 2rem;">
+                    <div id="pago-recibo-section" style="display: flex; align-items: center; gap: 1rem;">
+                        <label style="font-size: 2.2rem; color: #111827; width: 140px; text-align: right;">Recibe:</label>
+                        <input type="number" id="efectivo-recibido" style="flex: 1; font-size: 2.5rem; padding: 0.5rem 1rem; border: 2px solid #3b82f6; border-radius: 4px; outline: none; color: #111827;" placeholder="">
+                        <span style="font-size: 1.5rem; color: #374151; font-weight: 600;">HNL</span>
+                        <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; color: #6b7280; font-size: 0.75rem; margin-left: 0.5rem;">
+                            <i data-lucide="corner-down-left" style="width:20px;"></i>
+                            <span>[Enter]</span>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        <label style="font-size: 2.2rem; color: #111827; width: 140px; text-align: right;">Cambio:</label>
+                        <div id="efectivo-cambio" style="flex: 1; font-size: 2.5rem; font-weight: 700; color: #3b82f6; padding: 0.5rem 1rem;">L 0.00</div>
+                    </div>
+                    <div id="pago-extra-section" style="display: none;"></div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div style="background: #f9fafb; padding: 1.5rem 2rem; border-top: 1px solid #e5e7eb; display: flex; justify-content: space-between; align-items: center;">
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                    <input type="checkbox" id="imprimir-ticket-cb" checked style="width: 20px; height: 20px; accent-color: #3b82f6; cursor: pointer;">
+                    <label for="imprimir-ticket-cb" style="font-size: 1.1rem; color: #374151; cursor: pointer; font-weight: 500;">Imprimir ticket al cobrar</label>
+                </div>
+                
+                <div style="display: flex; gap: 1rem;">
+                    <button id="efectivo-pagar" style="background-color: white; color: #111827; border: 2px solid #d1d5db; font-size: 1.25rem; font-weight: 600; padding: 0.5rem 1.5rem; border-radius: 6px; display: flex; align-items: center; gap: 0.75rem; cursor: pointer;">
+                        <i data-lucide="banknote" style="color: #22c55e; width: 28px; height: 28px;"></i> Cobrar
+                    </button>
+                    <button id="efectivo-cancel-btn" style="background-color: white; color: #111827; border: 2px solid #d1d5db; font-size: 1.25rem; font-weight: 600; padding: 0.5rem 1.5rem; border-radius: 6px; display: flex; align-items: center; gap: 0.75rem; cursor: pointer;">
+                        <div style="background: #ef4444; color: white; border-radius: 4px; padding: 4px; display: flex;"><i data-lucide="x" style="width: 20px; height: 20px;"></i></div> Regresar
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- MODAL: Caja / Movimientos de Efectivo -->
+    <div class="modal-overlay" id="caja-modal">
+        <div class="modal-content glass-panel caja-modal-content">
+            <div class="modal-header">
+                <h2><i data-lucide="banknote"></i> Movimientos de Caja</h2>
+                <button class="btn-close" id="caja-close"><i data-lucide="x"></i></button>
+            </div>
+            <div class="caja-body">
+                <!-- Resumen -->
+                <div class="caja-resumen">
+                    <div class="caja-stat entrada">
+                        <span>Entradas</span>
+                        <strong id="caja-total-entradas">L. 0.00</strong>
+                    </div>
+                    <div class="caja-stat salida">
+                        <span>Salidas</span>
+                        <strong id="caja-total-salidas">L. 0.00</strong>
+                    </div>
+                    <div class="caja-stat saldo">
+                        <span>Saldo Actual</span>
+                        <strong id="caja-saldo">L. 0.00</strong>
+                    </div>
+                </div>
+
+                <!-- Nuevo movimiento -->
+                <div class="caja-form">
+                    <h3>Registrar Movimiento</h3>
+                    <div class="caja-form-row">
+                        <div class="form-group">
+                            <label>Tipo</label>
+                            <select id="caja-tipo">
+                                <option value="Entrada">Entrada</option>
+                                <option value="Salida">Salida</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Concepto</label>
+                            <select id="caja-concepto">
+                                <option value="Pago Proveedor">Pago a Proveedor</option>
+                                <option value="Compra Negocio">Compra para el Negocio</option>
+                                <option value="Gasto Varios">Gasto Varios</option>
+                                <option value="Retiro">Retiro de Caja</option>
+                                <option value="Ingreso Extra">Ingreso Extra</option>
+                                <option value="Otros">Otros</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="caja-form-row">
+                        <div class="form-group">
+                            <label>Monto (L.)</label>
+                            <input type="number" id="caja-monto" min="0" step="0.01" placeholder="0.00">
+                        </div>
+                        <div class="form-group">
+                            <label>Referencia (factura #)</label>
+                            <input type="text" id="caja-referencia" placeholder="Opcional">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Comentarios</label>
+                        <input type="text" id="caja-comentarios" placeholder="Descripción del movimiento">
+                    </div>
+                    <button class="btn-primary" id="caja-registrar" style="margin-top:0.5rem; width:100%; justify-content:center;">
+                        <i data-lucide="check-circle"></i> Registrar Movimiento
+                    </button>
+                </div>
+
+                <!-- Historial -->
+                <div class="caja-historial">
+                    <h3>Últimos Movimientos</h3>
+                    <div class="caja-lista" id="caja-lista">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Precios -->
+    <div class="modal-overlay" id="precios-modal">
+        <div class="modal-content glass-panel" style="width: 350px; padding: 1.5rem;">
+            <div class="modal-header">
+                <h2>Cambiar Precio</h2>
+                <button class="btn-close" id="precios-cancel"><i data-lucide="x"></i></button>
+            </div>
+            <div class="form-group" style="margin-top: 1rem;">
+                <label>Nuevo Precio (L.)</label>
+                <input type="number" id="precios-input" min="0" step="0.01" value="0">
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" id="precios-cancel-btn">Cancelar</button>
+                <button class="btn-primary" id="precios-ok"><i data-lucide="check"></i> Aceptar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Turnos -->
+    <div class="modal-overlay" id="turno-modal">
+        <div class="modal-content glass-panel" style="width: 550px; padding: 1.5rem;">
+            <div class="modal-header">
+                <h2><i data-lucide="clock"></i> Control de Turno</h2>
+                <button class="btn-close" id="turno-close"><i data-lucide="x"></i></button>
+            </div>
+            <div id="turno-estado-container" style="margin-top:1rem; min-height: 150px; display:flex; flex-direction:column; justify-content:center;">
+                <div style="text-align:center; padding:2rem;"><i data-lucide="loader-2" style="animation:spin 1s linear infinite;"></i></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>

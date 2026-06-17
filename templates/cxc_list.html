@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JBPOS - Cuentas por Cobrar</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <div class="app-container">
+        <header class="top-bar glass-panel">
+            <div class="logo-area">
+                <div class="logo-icon" style="background-color:#0369a1;"><i data-lucide="credit-card"></i></div>
+                <h1 class="logo-text">CXC</h1>
+            </div>
+            <nav class="main-nav">
+                <a href="/" class="nav-link">Caja</a>
+                <a href="/productos" class="nav-link">Productos</a>
+                <a href="/ventas" class="nav-link">Ventas</a>
+                <a href="/compras" class="nav-link">Compras</a>
+                <a href="/clientes" class="nav-link">Clientes</a>
+                <a href="/empresa" class="nav-link">Empresa</a>
+            </nav>
+            <div class="clock-area">
+                <i data-lucide="clock"></i>
+                <span id="current-time"></span>
+                <a href="/logout" class="btn-logout-header" title="Cerrar sesión"><i data-lucide="log-out" style="width:18px;height:18px;"></i></a>
+            </div>
+        </header>
+
+        <main class="catalog-main glass-panel">
+            <div class="catalog-toolbar">
+                <h2 style="font-size:1.25rem;font-weight:700;color:#111827;"><i data-lucide="credit-card" style="width:20px;"></i> Cuentas por Cobrar</h2>
+                <div class="catalog-toolbar-actions">
+                    <a href="/ventas" class="btn-view" style="text-decoration:none;"><i data-lucide="chevron-left" style="width:14px;"></i> Ventas</a>
+                    <select id="cxc-filtro" style="padding:0.35rem 0.75rem;border:1px solid #d1d5db;border-radius:6px;font-size:0.85rem;" onchange="cargarCxC()">
+                        <option value="">Todas</option>
+                        <option value="Pendiente">Pendientes</option>
+                        <option value="Parcial">Parciales</option>
+                        <option value="Pagado">Pagadas</option>
+                    </select>
+                </div>
+            </div>
+
+            <div style="padding:1.5rem;">
+                <table class="quote-table" style="width:100%;">
+                    <thead>
+                        <tr><th>Cliente</th><th>Venta</th><th>Emisión</th><th>Vence</th><th>Total</th><th>Saldo</th><th>Estado</th><th></th></tr>
+                    </thead>
+                    <tbody id="cxc-tbody"></tbody>
+                </table>
+                <div id="cxc-empty" style="text-align:center;padding:3rem;color:#9ca3af;display:none;">
+                    <i data-lucide="credit-card" style="width:64px;height:64px;opacity:0.4;"></i>
+                    <p style="margin-top:1rem;">No hay cuentas por cobrar</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAL: Pago CxC -->
+    <div class="modal-overlay" id="pago-cxc-modal">
+        <div class="modal-content glass-panel" style="width:450px;padding:1.5rem;">
+            <div class="modal-header">
+                <h2>Registrar Pago</h2>
+                <button class="btn-close" onclick="cerrarPagoModal()"><i data-lucide="x"></i></button>
+            </div>
+            <div id="pago-cxc-info" style="margin:1rem 0;"></div>
+            <div class="form-group">
+                <label>Monto a Pagar (L.)</label>
+                <input type="number" id="pago-cxc-monto" step="0.01" min="0">
+            </div>
+            <div class="form-group">
+                <label>Método de Pago</label>
+                <select id="pago-cxc-metodo">
+                    <option value="Efectivo">Efectivo</option>
+                    <option value="Tarjeta Débito">Tarjeta Débito</option>
+                    <option value="Tarjeta Crédito">Tarjeta Crédito</option>
+                    <option value="Transferencia">Transferencia</option>
+                    <option value="Cheque">Cheque</option>
+                </select>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="cerrarPagoModal()">Cancelar</button>
+                <button class="btn-primary" onclick="procesarPagoCxC()"><i data-lucide="check"></i> Registrar Pago</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let cxcActualId = null;
+        lucide.createIcons();
+        setInterval(() => {
+            const el = document.getElementById('current-time');
+            if (el) el.textContent = new Date().toLocaleDateString('es-ES', { year:'numeric', month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' });
+        }, 1000);
+        cargarCxC();
+
+        async function cargarCxC() {
+            const estado = document.getElementById('cxc-filtro').value;
+            const res = await fetch(`/api/cxc?estado=${estado}`);
+            const data = await res.json();
+            const tbody = document.getElementById('cxc-tbody');
+            tbody.innerHTML = '';
+            if (data.length === 0) {
+                document.getElementById('cxc-empty').style.display = 'block';
+                return;
+            }
+            document.getElementById('cxc-empty').style.display = 'none';
+            data.forEach(c => {
+                const puedePagar = c.estado !== 'Pagado' && c.saldo_pendiente > 0;
+                tbody.innerHTML += `<tr>
+                    <td><strong>${c.cliente_nombre}</strong></td>
+                    <td>#${c.venta_id}</td>
+                    <td>${c.fecha_emision ? new Date(c.fecha_emision).toLocaleDateString() : '-'}</td>
+                    <td>${c.fecha_vencimiento ? new Date(c.fecha_vencimiento).toLocaleDateString() : '-'}</td>
+                    <td>L. ${c.monto_total.toFixed(2)}</td>
+                    <td><strong style="color:${c.saldo_pendiente > 0 ? '#ef4444' : '#059669'}">L. ${c.saldo_pendiente.toFixed(2)}</strong></td>
+                    <td><span class="badge" style="background:${c.estado === 'Pagado' ? '#dcfce7' : c.estado === 'Parcial' ? '#fef9c3' : '#fee2e2'};color:${c.estado === 'Pagado' ? '#059669' : c.estado === 'Parcial' ? '#a16207' : '#991b1b'}">${c.estado}</span></td>
+                    <td>${puedePagar ? `<button onclick="abrirPagoCxC(${c.id},'${c.cliente_nombre}',${c.saldo_pendiente})" class="btn-pill btn-pill-success" style="padding:0.3rem 0.75rem;font-size:0.8rem;"><i data-lucide="dollar-sign" style="width:14px;"></i> Pagar</button>` : '<span style="color:#9ca3af;">&mdash;</span>'}</td>
+                </tr>`;
+            });
+            lucide.createIcons();
+        }
+
+        function abrirPagoCxC(id, cliente, saldo) {
+            cxcActualId = id;
+            document.getElementById('pago-cxc-info').innerHTML = `<strong>Cliente:</strong> ${cliente}<br><strong>Saldo pendiente:</strong> L. ${saldo.toFixed(2)}`;
+            document.getElementById('pago-cxc-monto').value = saldo.toFixed(2);
+            document.getElementById('pago-cxc-monto').max = saldo;
+            document.getElementById('pago-cxc-modal').classList.add('active');
+        }
+
+        function cerrarPagoModal() { document.getElementById('pago-cxc-modal').classList.remove('active'); }
+
+        async function procesarPagoCxC() {
+            const monto = parseFloat(document.getElementById('pago-cxc-monto').value) || 0;
+            const metodo = document.getElementById('pago-cxc-metodo').value;
+            if (monto <= 0) { alert('Monto inválido'); return; }
+            const res = await fetch(`/api/cxc/${cxcActualId}/pagar`, {
+                method: 'POST', headers: {'Content-Type':'application/json'},
+                body: JSON.stringify({monto, metodo})
+            });
+            const data = await res.json();
+            if (res.ok) { alert(data.mensaje); cerrarPagoModal(); cargarCxC(); }
+            else { alert(data.error); }
+        }
+    </script>
+</body>
+</html>

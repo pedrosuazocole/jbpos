@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JBPOS - Orden de Compra</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <div class="app-container">
+        <header class="top-bar glass-panel">
+            <div class="logo-area">
+                <div class="logo-icon" style="background-color: #0891b2;"><i data-lucide="shopping-bag"></i></div>
+                <h1 class="logo-text">ORDEN DE COMPRA</h1>
+            </div>
+            <nav class="main-nav">
+                <a href="/" class="nav-link">Caja</a>
+                <a href="/productos" class="nav-link">Productos</a>
+                <a href="/ventas" class="nav-link">Ventas</a>
+                <a href="/compras" class="nav-link active">Compras</a>
+                <a href="/empresa" class="nav-link">Empresa</a>
+                <a href="#" class="nav-link">Usuarios</a>
+            </nav>
+            <div class="clock-area">
+                <i data-lucide="clock"></i>
+                <span id="current-time"></span>
+                <a href="/logout" class="btn-logout-header" title="Cerrar sesión"><i data-lucide="log-out" style="width:18px;height:18px;"></i></a>
+            </div>
+        </header>
+
+        <div class="breadcrumb-bar">
+            <a href="/compras" class="breadcrumb-link"><i data-lucide="chevron-left" style="width:16px;"></i> Compras</a>
+            <span class="breadcrumb-sep">/</span>
+            <a href="/compras/ordenes" class="breadcrumb-link">Órdenes de Compra</a>
+            <span class="breadcrumb-sep">/</span>
+            <span class="breadcrumb-current" id="bc-num">{% if orden_id %}OC-{{ '%06d' % orden_id }}{% else %}Nueva{% endif %}</span>
+            <div style="margin-left:auto; display:flex; gap:0.5rem;">
+                <a href="/compras" class="btn-pill btn-pill-outline" style="text-decoration:none;"><i data-lucide="chevron-left" style="width:14px;"></i> Regresar</a>
+                <button class="btn-pill btn-pill-outline" onclick="guardarBorrador()"><i data-lucide="save" style="width:14px;"></i> Guardar</button>
+                <button class="btn-pill btn-pill-success" id="btn-confirmar" onclick="confirmarOrden()"><i data-lucide="check-circle" style="width:14px;"></i> Confirmar</button>
+                <button class="btn-pill btn-pill-primary" id="btn-recibir" onclick="recibirOrden()" style="display:none;"><i data-lucide="truck" style="width:14px;"></i> Recibir</button>
+            </div>
+        </div>
+
+        <main class="quote-workspace">
+            <div class="quote-sheet">
+                <div class="quote-header">
+                    <div>
+                        <h1 class="quote-title" id="orden-numero">{% if orden_id %}OC-{{ '%06d' % orden_id }}{% else %}Nueva Orden de Compra{% endif %}</h1>
+                        <div class="quote-status">
+                            <span class="status-dot" id="estado-dot"></span> <span id="estado-texto">Borrador</span>
+                        </div>
+                    </div>
+                    <div class="quote-smart-btns">
+                        <button class="smart-btn" onclick="window.print()"><i data-lucide="printer"></i> Imprimir</button>
+                        <button class="smart-btn" onclick="cancelarOrden()" id="btn-cancelar"><i data-lucide="x-circle"></i> Cancelar</button>
+                    </div>
+                </div>
+
+                <div class="quote-form-grid">
+                    <div class="quote-form-col">
+                        <div class="qf-row">
+                            <label>Proveedor</label>
+                            <div class="qf-value">
+                                <select id="campo-proveedor">
+                                    <option value="">Seleccione un proveedor...</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="qf-row">
+                            <label>Notas</label>
+                            <div class="qf-value"><input type="text" id="campo-notas" placeholder="Notas internas..."></div>
+                        </div>
+                    </div>
+                    <div class="quote-form-col">
+                        <div class="qf-row">
+                            <label>Fecha de entrega</label>
+                            <div class="qf-value"><input type="date" id="campo-fecha-entrega"></div>
+                        </div>
+                        <div class="qf-row">
+                            <label>Estado</label>
+                            <div class="qf-value"><input type="text" id="estado-display" value="Borrador" disabled style="color:#6b7280;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="quote-tabs">
+                    <span class="quote-tab active" data-tab="lines">Líneas del pedido</span>
+                    <span class="quote-tab" data-tab="notes">Notas</span>
+                </div>
+
+                <div id="tab-lines" class="tab-content" style="display:flex;flex-direction:column;flex:1;min-height:0;">
+                    <div class="quote-toolbar">
+                        <button class="toolbar-btn" onclick="agregarLinea()"><i data-lucide="plus-circle"></i> Agregar producto</button>
+                        <button class="toolbar-btn" onclick="agregarLinea()"><i data-lucide="layout-grid"></i> Catálogo</button>
+                    </div>
+
+                    <div class="quote-table-wrap">
+                        <table class="quote-table">
+                            <thead>
+                                <tr>
+                                    <th style="width:35%;">Producto</th>
+                                    <th style="width:12%; text-align:right;">Cantidad</th>
+                                    <th style="width:15%; text-align:right;">Costo Unit.</th>
+                                    <th style="width:10%; text-align:right;">Dto %</th>
+                                    <th style="width:15%; text-align:right;">Subtotal</th>
+                                    <th style="width:4%;"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="lineas-body"></tbody>
+                        </table>
+                    </div>
+
+                    <div class="quote-add-links">
+                        <a href="#" onclick="agregarLinea();return false;"><i data-lucide="plus"></i> Agregar producto</a>
+                        <a href="#" onclick="abrirCatalogo();return false;"><i data-lucide="layout-grid"></i> Catálogo</a>
+                    </div>
+
+                    <div class="quote-bottom">
+                        <div class="quote-totals">
+                            <div class="qt-line"><span>Subtotal</span> <span id="val-subtotal">L. 0.00</span></div>
+                            <div class="qt-line qt-grand"><span>Total</span> <span id="val-total">L. 0.00</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tab-notes" class="tab-content" style="display:none;flex:1;overflow-y:auto;padding-top:0.75rem;">
+                    <div class="quote-notes-header">
+                        <i data-lucide="file-text" style="width:20px;color:#6b7280;"></i>
+                        <span>Notas de la orden de compra</span>
+                    </div>
+                    <textarea class="quote-textarea" id="campo-notas-tab" placeholder="Escriba aquí las notas de la orden de compra..."></textarea>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="recibir-modal" class="modal-overlay" style="display:none;">
+        <div class="modal-content" style="max-width:440px;">
+            <div class="modal-header">
+                <h3>Recibir Orden</h3>
+                <button onclick="document.getElementById('recibir-modal').style.display='none'" style="background:none;border:none;font-size:1.5rem;cursor:pointer;color:#6b7280;">&times;</button>
+            </div>
+            <div class="modal-body" style="padding:1.5rem;">
+                <p style="margin-bottom:1rem;color:#374151;">Se creará una recepción de mercancía y se actualizará el inventario.</p>
+                <div class="qf-row" style="margin-bottom:0.75rem;">
+                    <label>Factura del proveedor</label>
+                    <div class="qf-value"><input type="text" id="recibir-factura" placeholder="Núm. factura"></div>
+                </div>
+                <label style="display:flex;align-items:center;gap:0.5rem;cursor:pointer;font-size:0.85rem;color:#374151;margin-bottom:1rem;">
+                    <input type="checkbox" id="recibir-cxp" checked> Generar cuenta por pagar
+                </label>
+                <div style="display:flex;gap:0.5rem;justify-content:flex-end;">
+                    <button class="btn-pill btn-pill-outline" onclick="document.getElementById('recibir-modal').style.display='none'">Cancelar</button>
+                    <button class="btn-pill btn-pill-success" onclick="procesarRecibir()">Recibir</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let ordenId = {{ orden_id or 'null' }};
+        let productosCache = [];
+        let lineas = [];
+        let estadoActual = 'Borrador';
+
+        function showToast(msg, type) {
+            const d = document.createElement('div');
+            d.style.cssText = 'position:fixed;bottom:2rem;right:2rem;background:' + (type === 'error' ? '#dc2626' : '#059669') + ';color:white;padding:0.75rem 1.5rem;border-radius:8px;font-size:0.95rem;font-weight:500;z-index:9999;box-shadow:0 4px 12px rgba(0,0,0,0.15);';
+            d.textContent = msg;
+            document.body.appendChild(d);
+            setTimeout(() => d.remove(), 3500);
+        }
+
+        function setEstado(estado) {
+            estadoActual = estado;
+            document.getElementById('estado-texto').textContent = estado;
+            document.getElementById('estado-display').value = estado;
+            const dot = document.getElementById('estado-dot');
+            const colores = { 'Borrador': '#f59e0b', 'Confirmado': '#3b82f6', 'Recibido': '#059669', 'Cancelado': '#dc2626' };
+            dot.style.background = colores[estado] || '#6b7280';
+            document.getElementById('btn-confirmar').style.display = estado === 'Borrador' ? '' : 'none';
+            document.getElementById('btn-recibir').style.display = estado === 'Confirmado' ? '' : 'none';
+            document.getElementById('btn-cancelar').style.display = (estado === 'Borrador' || estado === 'Confirmado') ? '' : 'none';
+            document.querySelectorAll('.quote-table input, .quote-table select, #campo-proveedor, #campo-fecha-entrega, #campo-notas, #campo-notas-tab').forEach(inp => inp.disabled = estado !== 'Borrador');
+            document.querySelectorAll('.toolbar-btn').forEach(b => b.style.display = estado === 'Borrador' ? '' : 'none');
+            document.querySelectorAll('.quote-add-links a').forEach(a => a.style.display = estado === 'Borrador' ? '' : 'none');
+        }
+
+        function cargarProveedores() {
+            fetch('/api/compras/proveedores').then(r => r.json()).then(data => {
+                const sel = document.getElementById('campo-proveedor');
+                data.forEach(p => {
+                    const opt = document.createElement('option');
+                    opt.value = p.id;
+                    opt.textContent = p.nombre;
+                    sel.appendChild(opt);
+                });
+            });
+        }
+
+        function cargarProductos() {
+            fetch('/api/productos?todos=1').then(r => r.json()).then(data => {
+                productosCache = data;
+            });
+        }
+
+        function abrirCatalogo() {
+            if (estadoActual !== 'Borrador') return;
+            const overlay = document.createElement('div');
+            overlay.className = 'modal-overlay';
+            overlay.style.display = 'flex';
+            overlay.innerHTML = `
+                <div class="modal-content" style="max-width:600px;max-height:500px;">
+                    <div class="modal-header">
+                        <h3>Catálogo de productos</h3>
+                        <button onclick="this.closest('.modal-overlay').remove()" style="background:none;border:none;font-size:1.5rem;cursor:pointer;color:#6b7280;">&times;</button>
+                    </div>
+                    <div class="modal-body" style="padding:1rem;overflow-y:auto;max-height:380px;">
+                        <input type="text" id="catalogo-buscar" placeholder="Buscar producto..." oninput="filtrarCatalogo()" style="width:100%;padding:0.5rem;border:1px solid #d1d5db;border-radius:6px;margin-bottom:0.75rem;font-size:0.9rem;">
+                        <div id="catalogo-lista"></div>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(overlay);
+            mostrarCatalogoProductos();
+        }
+
+        function mostrarCatalogoProductos(q) {
+            const lista = document.getElementById('catalogo-lista');
+            if (!lista) return;
+            const filtrados = q ? productosCache.filter(p => p.descripcion.toLowerCase().includes(q) || (p.codigo && p.codigo.includes(q))) : productosCache;
+            lista.innerHTML = '';
+            filtrados.slice(0, 20).forEach(p => {
+                const div = document.createElement('div');
+                div.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding:0.5rem 0.75rem;border-bottom:1px solid #f3f4f6;cursor:pointer;';
+                div.innerHTML = '<span><strong>' + (p.codigo || '') + '</strong> ' + p.descripcion + '</span><span style="color:#059669;font-weight:600;">L. ' + (p.precio_compra || 0).toFixed(2) + '</span>';
+                div.onclick = () => {
+                    agregarLineaConProducto(p);
+                    overlay = div.closest('.modal-overlay');
+                    if (overlay) overlay.remove();
+                };
+                div.onmouseenter = () => div.style.background = '#f0f9ff';
+                div.onmouseleave = () => div.style.background = '';
+                lista.appendChild(div);
+            });
+        }
+
+        function filtrarCatalogo() {
+            const q = document.getElementById('catalogo-buscar').value.toLowerCase();
+            mostrarCatalogoProductos(q);
+        }
+
+        function agregarLineaConProducto(p) {
+            lineas.push({ producto_id: p.id, producto_text: p.descripcion, cantidad: 1, costo_unitario: p.precio_compra || 0, descuento: 0, subtotal: p.precio_compra || 0 });
+            renderLineas();
+        }
+
+        function agregarLinea() {
+            lineas.push({ producto_id: null, producto_text: '', cantidad: 1, costo_unitario: 0, descuento: 0, subtotal: 0 });
+            renderLineas();
+        }
+
+        function eliminarLinea(idx) {
+            lineas.splice(idx, 1);
+            renderLineas();
+        }
+
+        function actualizarLinea(idx, campo, valor) {
+            if (campo === 'cantidad') lineas[idx].cantidad = parseInt(valor) || 0;
+            else if (campo === 'costo_unitario') lineas[idx].costo_unitario = parseFloat(valor) || 0;
+            else if (campo === 'descuento') lineas[idx].descuento = parseFloat(valor) || 0;
+            recalcular(idx);
+        }
+
+        function recalcular(idx) {
+            const l = lineas[idx];
+            l.subtotal = l.cantidad * l.costo_unitario * (1 - (l.descuento || 0) / 100);
+            renderLineas();
+        }
+
+        function calcularTotales() {
+            let subtotal = 0;
+            lineas.forEach(l => { subtotal += l.subtotal; });
+            document.getElementById('val-subtotal').textContent = 'L. ' + subtotal.toFixed(2);
+            document.getElementById('val-total').textContent = 'L. ' + subtotal.toFixed(2);
+        }
+
+        function renderLineas() {
+            const tbody = document.getElementById('lineas-body');
+            tbody.innerHTML = '';
+            lineas.forEach((l, i) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><input type="text" value="${l.producto_text}" placeholder="Escriba un producto..." class="link-input" onfocus="buscarFocus(this, ${i})" oninput="buscarProducto(this, ${i})" ${estadoActual !== 'Borrador' ? 'disabled' : ''}></td>
+                    <td style="text-align:right;"><input type="number" min="1" value="${l.cantidad}" class="num-input" oninput="actualizarLinea(${i},'cantidad',this.value)" ${estadoActual !== 'Borrador' ? 'disabled' : ''}></td>
+                    <td style="text-align:right;"><input type="number" step="0.01" min="0" value="${l.costo_unitario}" class="num-input" oninput="actualizarLinea(${i},'costo_unitario',this.value)" ${estadoActual !== 'Borrador' ? 'disabled' : ''}></td>
+                    <td style="text-align:right;"><input type="number" step="0.1" min="0" max="100" value="${l.descuento}" class="num-input" oninput="actualizarLinea(${i},'descuento',this.value)" ${estadoActual !== 'Borrador' ? 'disabled' : ''}></td>
+                    <td style="text-align:right; font-weight:700; color:#059669;">L. ${l.subtotal.toFixed(2)}</td>
+                    <td style="text-align:center;">${estadoActual === 'Borrador' ? `<button onclick="eliminarLinea(${i})" style="background:none;border:none;color:#dc2626;cursor:pointer;padding:0.25rem;"><i data-lucide="trash-2" style="width:14px;"></i></button>` : ''}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+            calcularTotales();
+            lucide.createIcons();
+        }
+
+        function buscarFocus(input, idx) {
+            mostrarResultados(input, idx);
+        }
+
+        function buscarProducto(input, idx) {
+            const q = input.value.toLowerCase();
+            const td = input.closest('td');
+            const existing = td.querySelector('.search-dropdown');
+            if (existing) existing.remove();
+            if (q.length < 1) return;
+            const filtrados = productosCache.filter(p => p.descripcion.toLowerCase().includes(q) || (p.codigo && p.codigo.includes(q)));
+            if (filtrados.length === 0) return;
+            const dropdown = document.createElement('div');
+            dropdown.className = 'search-dropdown';
+            dropdown.style.cssText = 'position:absolute;top:100%;left:0;right:0;background:white;border:1px solid #d1d5db;border-radius:6px;max-height:180px;overflow-y:auto;z-index:100;box-shadow:0 4px 12px rgba(0,0,0,0.1);';
+            filtrados.slice(0, 6).forEach(p => {
+                const d = document.createElement('div');
+                d.style.cssText = 'padding:0.4rem 0.75rem;cursor:pointer;font-size:0.85rem;border-bottom:1px solid #f3f4f6;';
+                d.textContent = (p.codigo || '') + ' - ' + p.descripcion;
+                d.onclick = () => {
+                    lineas[idx].producto_id = p.id;
+                    lineas[idx].producto_text = p.descripcion;
+                    lineas[idx].costo_unitario = p.precio_compra || 0;
+                    renderLineas();
+                };
+                d.onmouseenter = () => d.style.background = '#f0f9ff';
+                d.onmouseleave = () => d.style.background = '';
+                dropdown.appendChild(d);
+            });
+            td.style.position = 'relative';
+            td.appendChild(dropdown);
+        }
+
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.quote-table td')) {
+                document.querySelectorAll('.search-dropdown').forEach(d => d.remove());
+            }
+        });
+
+        function guardarBorrador() {
+            const detalles = lineas.filter(l => l.producto_id).map(l => ({
+                producto_id: l.producto_id, cantidad: l.cantidad,
+                costo_unitario: l.costo_unitario, descuento: l.descuento
+            }));
+            if (detalles.length === 0) { showToast('Agregue al menos un producto', 'error'); return; }
+            const proveedorId = parseInt(document.getElementById('campo-proveedor').value);
+            if (!proveedorId) { showToast('Seleccione un proveedor', 'error'); return; }
+
+            const body = {
+                proveedor_id: proveedorId,
+                fecha_entrega: document.getElementById('campo-fecha-entrega').value || '',
+                notas: document.getElementById('campo-notas-tab').value || '',
+                detalles: detalles
+            };
+
+            const url = ordenId ? `/api/compras/ordenes/${ordenId}` : '/api/compras/ordenes';
+            const method = ordenId ? 'PUT' : 'POST';
+
+            fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+                .then(r => r.json()).then(data => {
+                    if (data.error) { showToast('Error: ' + data.error, 'error'); return; }
+                    if (!ordenId) {
+                        ordenId = data.id;
+                        document.getElementById('orden-numero').textContent = data.numero;
+                        document.getElementById('bc-num').textContent = data.numero;
+                        window.history.replaceState({}, '', `/compras/ordenes/editar/${ordenId}`);
+                    }
+                    showToast('Orden guardada');
+                }).catch(e => showToast('Error al guardar', 'error'));
+        }
+
+        function confirmarOrden() {
+            if (!ordenId) { showToast('Guarde la orden primero', 'error'); return; }
+            fetch(`/api/compras/ordenes/${ordenId}/confirmar`, { method: 'POST' })
+                .then(r => r.json()).then(data => {
+                    if (data.error) { showToast('Error: ' + data.error, 'error'); return; }
+                    setEstado('Confirmado');
+                    showToast('Orden confirmada');
+                }).catch(e => showToast('Error al confirmar', 'error'));
+        }
+
+        function recibirOrden() {
+            document.getElementById('recibir-modal').style.display = 'flex';
+        }
+
+        function procesarRecibir() {
+            const factura = document.getElementById('recibir-factura').value;
+            const cxp = document.getElementById('recibir-cxp').checked ? 1 : 0;
+            fetch(`/api/compras/ordenes/${ordenId}/recibir`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ num_factura: factura, generar_cxp: cxp })
+            }).then(r => r.json()).then(data => {
+                if (data.error) { showToast('Error: ' + data.error, 'error'); return; }
+                document.getElementById('recibir-modal').style.display = 'none';
+                setEstado('Recibido');
+                showToast('Orden recibida exitosamente');
+            }).catch(e => showToast('Error al recibir', 'error'));
+        }
+
+        function cancelarOrden() {
+            if (!confirm('¿Cancelar esta orden de compra?')) return;
+            fetch(`/api/compras/ordenes/${ordenId}/cancelar`, { method: 'POST' })
+                .then(r => r.json()).then(data => {
+                    if (data.error) { showToast('Error: ' + data.error, 'error'); return; }
+                    setEstado('Cancelado');
+                    showToast('Orden cancelada');
+                }).catch(e => showToast('Error al cancelar', 'error'));
+        }
+
+        document.querySelectorAll('.quote-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.quote-tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.style.display = 'none');
+                tab.classList.add('active');
+                const target = document.getElementById('tab-' + tab.dataset.tab);
+                if (target) target.style.display = 'flex';
+            });
+        });
+
+        document.getElementById('campo-notas').addEventListener('input', function() {
+            document.getElementById('campo-notas-tab').value = this.value;
+        });
+        document.getElementById('campo-notas-tab').addEventListener('input', function() {
+            document.getElementById('campo-notas').value = this.value;
+        });
+
+        if (ordenId) {
+            fetch(`/api/compras/ordenes/${ordenId}`).then(r => r.json()).then(data => {
+                if (data.error) { showToast('Error: ' + data.error, 'error'); return; }
+                document.getElementById('orden-numero').textContent = data.numero;
+                document.getElementById('bc-num').textContent = data.numero;
+                document.getElementById('campo-proveedor').value = data.proveedor_id || '';
+                document.getElementById('campo-fecha-entrega').value = data.fecha_entrega || '';
+                document.getElementById('campo-notas').value = data.notas || '';
+                document.getElementById('campo-notas-tab').value = data.notas || '';
+                lineas = (data.detalles || []).map(d => ({
+                    producto_id: d.producto_id,
+                    producto_text: d.producto,
+                    cantidad: d.cantidad,
+                    costo_unitario: d.costo_unitario,
+                    descuento: d.descuento,
+                    subtotal: d.subtotal
+                }));
+                setEstado(data.estado);
+                renderLineas();
+            });
+        } else {
+            setEstado('Borrador');
+            agregarLinea();
+        }
+
+        cargarProveedores();
+        cargarProductos();
+        lucide.createIcons();
+        setInterval(() => { const el = document.getElementById('current-time'); if(el) el.textContent = new Date().toLocaleDateString('es-ES', { year:'numeric', month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' }); }, 1000);
+    </script>
+</body>
+</html>

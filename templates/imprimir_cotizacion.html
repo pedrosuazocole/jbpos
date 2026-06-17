@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Imprimir Cotización - JBPOS</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap');
+        
+        body {
+            font-family: 'Roboto', sans-serif;
+            color: #000;
+            margin: 0;
+            padding: 0;
+            background: #fff;
+            font-size: 11px;
+        }
+
+        /* A4 Print Setup */
+        @page {
+            size: A4;
+            margin: 10mm;
+        }
+
+        .document-container {
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #00b4d8;
+            padding-bottom: 10px;
+        }
+        .company-info { width: 60%; }
+        .company-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 5px;
+        }
+        .company-logo-img {
+            width: 50px;
+            height: 50px;
+            background: #00b4d8;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 24px;
+        }
+        .company-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin: 0;
+            text-transform: uppercase;
+        }
+        .company-subtitle {
+            font-size: 12px;
+            color: #00b4d8;
+            margin: 0 0 10px 0;
+        }
+        .company-details p {
+            margin: 2px 0;
+            color: #333;
+        }
+        .doc-title {
+            text-align: right;
+        }
+        .doc-title h1 {
+            font-size: 20px;
+            margin: 0;
+            color: #000;
+        }
+
+        /* Info Boxes */
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .info-box {
+            background-color: #f3f4f6;
+            padding: 10px;
+            border-radius: 4px;
+        }
+        .info-row {
+            display: flex;
+            margin-bottom: 4px;
+        }
+        .info-label {
+            width: 130px;
+            font-weight: 700;
+        }
+        .info-value {
+            flex: 1;
+            text-transform: uppercase;
+        }
+
+        /* Products Table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        th {
+            background-color: #00b4d8;
+            color: white;
+            padding: 6px;
+            text-align: left;
+            font-weight: 700;
+            border: 1px solid #0096c7;
+        }
+        td {
+            padding: 6px;
+            border-bottom: 1px solid #e5e7eb;
+            border-left: 1px solid #e5e7eb;
+            border-right: 1px solid #e5e7eb;
+        }
+        .text-right { text-align: right; }
+        .text-center { text-align: center; }
+
+        /* Bottom Section */
+        .bottom-section {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+        }
+        .bottom-left {
+            flex: 1;
+        }
+        .bottom-right {
+            width: 250px;
+        }
+
+        /* Bank & Letras & Notes */
+        .data-box {
+            border: 1px solid #000;
+            padding: 5px;
+            margin-bottom: 10px;
+        }
+        .data-box-title {
+            font-weight: 700;
+            margin-bottom: 3px;
+        }
+        .letras-total {
+            text-transform: uppercase;
+            font-weight: 500;
+            font-size: 12px;
+        }
+        .notas {
+            margin-top: 15px;
+            font-size: 10px;
+            line-height: 1.4;
+        }
+        .notas strong { font-size: 12px; }
+
+        /* Totals Table */
+        .totals-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .totals-table td {
+            padding: 4px;
+            border: 1px solid #000;
+        }
+        .totals-table .label-td {
+            background-color: #f3f4f6;
+        }
+        .totals-table .grand-total td {
+            font-weight: 700;
+            font-size: 12px;
+            background-color: #f3f4f6;
+        }
+
+        /* Footer Brands */
+        .brands-footer {
+            margin-top: 40px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            opacity: 0.8;
+            padding-top: 15px;
+            border-top: 1px solid #e5e7eb;
+            font-weight: bold;
+            color: #666;
+            font-size: 14px;
+        }
+
+        @media print {
+            .no-print { display: none; }
+            .document-container { padding: 0; max-width: none; }
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            text-align: center;
+            margin: 20px 0;
+            padding: 15px;
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .btn-print {
+            background: #0ea5e9;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            font-size: 14px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .btn-print:hover { background: #0284c7; }
+    </style>
+</head>
+<body>
+
+    <div class="action-buttons no-print">
+        <button class="btn-print" onclick="window.print()">🖨️ Imprimir Cotización</button>
+        <button class="btn-print" style="background:#475569;" onclick="window.close()">Cerrar</button>
+    </div>
+
+    <div class="document-container">
+        
+        <!-- Header -->
+        <div class="header">
+            <div class="company-info">
+                <div class="company-logo">
+                    <div class="company-logo-img">JB</div>
+                    <div>
+                        <h2 class="company-title">JBSYSTEMS & MULTISERVICE</h2>
+                        <h3 class="company-subtitle">Soluciones Tecnológicas</h3>
+                    </div>
+                </div>
+                <div class="company-details">
+                    <p><strong>RTN.:</strong> 05011986097380 | <strong>Telefono:</strong> +504 9856-0676</p>
+                    <p><strong>Email:</strong> jbsystemshn@gmail.com | <strong>www.jbsystemshn.com</strong></p>
+                    <p><strong>Direccion:</strong> Barrio Rio De Piedras 9 Calle 22 Avenida S.O. Casa No.95</p>
+                    <p>San Pedro Sula, Honduras, C.A.</p>
+                    <p>Nombre legal: Jose Francisco Barahona Guifarro</p>
+                </div>
+            </div>
+            <div class="doc-title">
+                <h1>Cotización No. {{ numero_cotizacion }}</h1>
+            </div>
+        </div>
+
+        <!-- Info Boxes -->
+        <div class="info-grid">
+            <div class="info-box">
+                <div class="info-row">
+                    <div class="info-label">Cliente:</div>
+                    <div class="info-value">AIS DE HONDURAS</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">RTN:</div>
+                    <div class="info-value">08019006016642</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">Dirección:</div>
+                    <div class="info-value">SAN PEDRO SULA 33 CALLE COMPLEJO AUTOPISTA</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">Teléfono:</div>
+                    <div class="info-value">+504 3182-0597</div>
+                </div>
+            </div>
+            
+            <div class="info-box">
+                <div class="info-row">
+                    <div class="info-label">Vendedor:</div>
+                    <div class="info-value">01 FRANCISCO BARAHONA</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">Fecha de Emisión:</div>
+                    <div class="info-value">12/06/2026</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">Fecha de Vencimiento:</div>
+                    <div class="info-value">12/06/2026</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">Forma de Pago:</div>
+                    <div class="info-value">( 0 Días )</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Products -->
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 40%;">Descripción</th>
+                    <th class="text-center" style="width: 5%;">Cant.</th>
+                    <th class="text-right" style="width: 12%;">Precio Unit.</th>
+                    <th class="text-right" style="width: 10%;">Descto.</th>
+                    <th class="text-right" style="width: 11%;">Sub Total</th>
+                    <th class="text-right" style="width: 10%;">ISV</th>
+                    <th class="text-right" style="width: 12%;">Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>KIT CONTROL DE ACCESO SF300 ZKTECO INCLUYE: CANADADO FUENTE DE PODER/BOTON DE SALIDA/BRACKET/BATERIA DE RESPALDO GABINETE</td>
+                    <td class="text-center">1.00</td>
+                    <td class="text-right">L8,000.00</td>
+                    <td class="text-right">0.00</td>
+                    <td class="text-right">L8,000.00</td>
+                    <td class="text-right">L1,200.00</td>
+                    <td class="text-right">L9,200.00</td>
+                </tr>
+                <tr>
+                    <td>SERVICIO TECNICO CORRESPONDIENTE A INSTALACION DE CONTROL DE ACCESO PARA PUERTA</td>
+                    <td class="text-center">1.00</td>
+                    <td class="text-right">L3,000.00</td>
+                    <td class="text-right">0.00</td>
+                    <td class="text-right">L3,000.00</td>
+                    <td class="text-right">L450.00</td>
+                    <td class="text-right">L3,450.00</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- Bottom Section -->
+        <div class="bottom-section">
+            <div class="bottom-left">
+                <div class="data-box">
+                    <div class="data-box-title">Cuentas de Banco:</div>
+                    <div>Bac Credomatic Cuenta en Lempiras: 740549531</div>
+                </div>
+                <div class="data-box">
+                    <div class="data-box-title">Total en Letras:</div>
+                    <div class="letras-total">DOCE MIL SEISCIENTOS CINCUENTA CON 00/100 **</div>
+                </div>
+                
+                <div class="notas">
+                    <strong>Nota:</strong><br><br>
+                    A.- Se requiere el pago del 50% al inicio y el 50% al finalizar el proyecto.<br>
+                    B.- No se aceptarán cambios debidos a manipulación inadecuada, descargas eléctricas u otros factores externos a la instalación del equipo, como inundaciones, picos de voltaje, terremotos, etc.<br>
+                    C.- La cotización de los equipos y accesorios es válida por 7 días a partir de la fecha de creación.<br>
+                    D.- La cotización de materiales y mano de obra es válida por 7 días a partir de la fecha de creación.
+                </div>
+            </div>
+            
+            <div class="bottom-right">
+                <table class="totals-table">
+                    <tr>
+                        <td class="label-td">Subtotal</td>
+                        <td class="text-right">L11,000.00</td>
+                    </tr>
+                    <tr>
+                        <td class="label-td">Importe Exento</td>
+                        <td class="text-right">L0.00</td>
+                    </tr>
+                    <tr>
+                        <td class="label-td">Importe Exonerado</td>
+                        <td class="text-right">L0.00</td>
+                    </tr>
+                    <tr>
+                        <td class="label-td">Importe Gravado 15%</td>
+                        <td class="text-right">L11,000.00</td>
+                    </tr>
+                    <tr>
+                        <td class="label-td">Importe Gravado 18%</td>
+                        <td class="text-right">L0.00</td>
+                    </tr>
+                    <tr>
+                        <td class="label-td">Descuentos y Rebajas Otorgados</td>
+                        <td class="text-right">L0.00</td>
+                    </tr>
+                    <tr>
+                        <td class="label-td">Impuesto al 15%</td>
+                        <td class="text-right">L1,650.00</td>
+                    </tr>
+                    <tr>
+                        <td class="label-td">Impuesto al 18%</td>
+                        <td class="text-right">L0.00</td>
+                    </tr>
+                    <tr class="grand-total">
+                        <td class="label-td">TOTAL FACTURA</td>
+                        <td class="text-right">L12,650.00</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <div class="brands-footer">
+            <span>HIKVISION</span>
+            <span style="color:#2dd4bf;">tp-link | omada</span>
+            <span>UBIQUITI NETWORKS</span>
+            <span style="color:#e11d48;">alhua TECHNOLOGY</span>
+            <span style="color:#0284c7;">TrueNAS</span>
+        </div>
+
+    </div>
+
+</body>
+</html>

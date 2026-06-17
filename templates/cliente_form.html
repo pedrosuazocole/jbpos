@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JBPOS - {% if cliente %}Editar{% else %}Nuevo{% endif %} Cliente</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <div class="app-container">
+        <header class="top-bar glass-panel">
+            <div class="logo-area">
+                <div class="logo-icon" style="background-color:#8b5cf6;"><i data-lucide="users"></i></div>
+                <h1 class="logo-text">{% if cliente %}EDITAR{% else %}NUEVO{% endif %} CLIENTE</h1>
+            </div>
+            <nav class="main-nav">
+                <a href="/" class="nav-link">Caja</a>
+                <a href="/productos" class="nav-link">Productos</a>
+                <a href="/ventas" class="nav-link">Ventas</a>
+                <a href="/compras" class="nav-link">Compras</a>
+                <a href="/clientes" class="nav-link active">Clientes</a>
+                <a href="/empresa" class="nav-link">Empresa</a>
+            </nav>
+            <div class="clock-area">
+                <i data-lucide="clock"></i>
+                <span id="current-time"></span>
+                <a href="/logout" class="btn-logout-header" title="Cerrar sesión"><i data-lucide="log-out" style="width:18px;height:18px;"></i></a>
+            </div>
+        </header>
+
+        <main style="flex:1; display:flex; flex-direction:column; gap:0.5rem; max-width:1200px; margin:0 auto; width:100%;">
+            <div class="catalog-toolbar" style="background:white; border-radius:0.75rem; padding:0.75rem 1.5rem; box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+                <a href="/clientes" class="breadcrumb-link"><i data-lucide="chevron-left" style="width:16px;"></i> Clientes</a>
+                <div class="catalog-toolbar-actions">
+                    <span class="catalog-count">{% if cliente %}Editando: {{ cliente.nombre }}{% else %}Nuevo registro{% endif %}</span>
+                </div>
+            </div>
+
+            <form id="cliente-form" method="POST" style="background:white; border-radius:0.75rem; padding:1.5rem; box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+                <input type="hidden" id="cliente-id" value="{{ cliente.id if cliente else '' }}">
+                <div class="quote-form-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:1.5rem;">
+                    <div class="form-group">
+                        <label>Nombre del Cliente</label>
+                        <input type="text" id="nombre" value="{{ cliente.nombre if cliente else '' }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label>RTN / Identidad</label>
+                        <input type="text" id="rtn" value="{{ cliente.rtn if cliente else '' }}">
+                    </div>
+                    <div class="form-group">
+                        <label>Teléfono</label>
+                        <input type="text" id="telefono" value="{{ cliente.telefono if cliente else '' }}">
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="email" value="{{ cliente.email if cliente else '' }}">
+                    </div>
+                    <div class="form-group" style="grid-column:1/-1;">
+                        <label>Dirección</label>
+                        <textarea id="direccion" rows="2" style="resize:vertical;">{{ cliente.direccion if cliente else '' }}</textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Tipo de Cliente</label>
+                        <select id="tipo">
+                            <option value="Minorista" {% if cliente and cliente.tipo == 'Minorista' %}selected{% endif %}>Minorista</option>
+                            <option value="Mayorista" {% if cliente and cliente.tipo == 'Mayorista' %}selected{% endif %}>Mayorista</option>
+                            <option value="Distribuidor" {% if cliente and cliente.tipo == 'Distribuidor' %}selected{% endif %}>Distribuidor</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Días de Crédito</label>
+                        <input type="number" id="dias_credito" value="{{ cliente.dias_credito if cliente else 0 }}" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Límite de Crédito (L.)</label>
+                        <input type="number" id="limite_credito" value="{{ "%.2f"|format(cliente.limite_credito or 0) }}" min="0" step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label>Saldo Pendiente Actual</label>
+                        <input type="text" value="L. {{ "%.2f"|format(cliente.saldo_pendiente or 0) }}" disabled style="background:#f9fafb;font-weight:600;">
+                    </div>
+                </div>
+                <div style="display:flex; gap:1rem; justify-content:flex-end; margin-top:2rem; padding-top:1.5rem; border-top:1px solid #e5e7eb;">
+                    <a href="/clientes" class="btn-secondary" style="text-decoration:none;padding:0.5rem 1rem;">Cancelar</a>
+                    <button type="submit" class="btn-primary" style="padding:0.5rem 1.5rem;"><i data-lucide="save"></i> Guardar</button>
+                </div>
+            </form>
+        </main>
+    </div>
+
+    <script>
+        lucide.createIcons();
+        setInterval(() => {
+            const el = document.getElementById('current-time');
+            if (el) el.textContent = new Date().toLocaleDateString('es-ES', { year:'numeric', month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' });
+        }, 1000);
+
+        document.getElementById('cliente-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('cliente-id').value;
+            const data = {
+                nombre: document.getElementById('nombre').value,
+                rtn: document.getElementById('rtn').value,
+                telefono: document.getElementById('telefono').value,
+                email: document.getElementById('email').value,
+                direccion: document.getElementById('direccion').value,
+                tipo: document.getElementById('tipo').value,
+                dias_credito: parseInt(document.getElementById('dias_credito').value) || 0,
+                limite_credito: parseFloat(document.getElementById('limite_credito').value) || 0
+            };
+            const url = id ? `/api/clientes/${id}` : '/api/clientes';
+            const method = id ? 'PUT' : 'POST';
+            try {
+                const res = await fetch(url, { method, headers: {'Content-Type':'application/json'}, body: JSON.stringify(data) });
+                const r = await res.json();
+                if (res.ok) {
+                    alert(r.mensaje);
+                    window.location.href = '/clientes';
+                } else {
+                    alert(r.error || 'Error');
+                }
+            } catch(e) { alert('Error de conexión'); }
+        });
+    </script>
+</body>
+</html>

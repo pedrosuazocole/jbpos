@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JBPOS - Ventas</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <div class="app-container">
+        <header class="top-bar glass-panel">
+            <div class="logo-area">
+                <div class="logo-icon" style="background-color: #f97316;"><i data-lucide="shopping-cart"></i></div>
+                <h1 class="logo-text">VENTAS</h1>
+            </div>
+            <nav class="main-nav">
+                <a href="/" class="nav-link">Caja</a>
+                <a href="/productos" class="nav-link">Productos</a>
+                <a href="/ventas" class="nav-link active">Ventas</a>
+                                <a href="/compras" class="nav-link">Compras</a>
+<a href="/empresa" class="nav-link">Empresa</a>
+                <a href="#" class="nav-link">Usuarios</a>
+            </nav>
+            <div class="clock-area">
+                <i data-lucide="clock"></i>
+                <span id="current-time"></span>
+                <a href="/logout" class="btn-logout-header" title="Cerrar sesión"><i data-lucide="log-out" style="width:18px;height:18px;"></i></a>
+            </div>
+        </header>
+
+        <main class="catalog-main glass-panel">
+            <div class="catalog-toolbar">
+                <h2 style="font-size:1.25rem;font-weight:700;color:#111827;">Módulo de Ventas</h2>
+                <div class="catalog-toolbar-actions">
+                    <span class="catalog-count" style="font-size:0.85rem;color:var(--text-muted);">Seleccione una opción</span>
+                </div>
+            </div>
+
+            <div class="ventas-grid">
+                <a href="/ventas/cotizacion" class="vg-btn">
+                    <div class="vg-icon" style="color:#3b82f6;background:#eff6ff;"><i data-lucide="file-edit"></i></div>
+                    <span class="vg-title">Cotización</span>
+                    <span class="vg-desc">Crear y editar cotizaciones</span>
+                </a>
+                <a href="/ventas/pedidos" class="vg-btn">
+                    <div class="vg-icon" style="color:#1d4ed8;background:#dbeafe;"><i data-lucide="users"></i></div>
+                    <span class="vg-title">Pedidos cliente</span>
+                    <span class="vg-desc">Administrar pedidos de clientes</span>
+                </a>
+                <a href="/ventas/facturar" class="vg-btn">
+                    <div class="vg-icon" style="color:#be123c;background:#ffe4e6;"><i data-lucide="file-check"></i></div>
+                    <span class="vg-title">Facturar</span>
+                    <span class="vg-desc">Convertir cotizaciones en facturas</span>
+                </a>
+                <a href="/ventas/devolucion" class="vg-btn">
+                    <div class="vg-icon" style="color:#a16207;background:#fef9c3;"><i data-lucide="corner-up-left"></i></div>
+                    <span class="vg-title">Devolución venta</span>
+                    <span class="vg-desc">Procesar devoluciones y notas de crédito</span>
+                </a>
+                <a href="/ventas/reimpresion" class="vg-btn">
+                    <div class="vg-icon" style="color:#ea580c;background:#ffedd5;"><i data-lucide="printer"></i></div>
+                    <span class="vg-title">Reimpresión</span>
+                    <span class="vg-desc">Reimprimir documentos de venta</span>
+                </a>
+                <a href="/ventas/facturacion-lotes" class="vg-btn">
+                    <div class="vg-icon" style="color:#7c3aed;background:#f3e8ff;"><i data-lucide="layers"></i></div>
+                    <span class="vg-title">Facturación lotes</span>
+                    <span class="vg-desc">Facturar múltiples cotizaciones</span>
+                </a>
+                <a href="/" class="vg-btn">
+                    <div class="vg-icon" style="color:#be123c;background:#ffe4e6;"><i data-lucide="monitor"></i></div>
+                    <span class="vg-title">Facturación - Caja</span>
+                    <span class="vg-desc">POS y facturación rápida</span>
+                </a>
+                <a href="/ventas/nota-entrega" class="vg-btn">
+                    <div class="vg-icon" style="color:#9f1239;background:#ffe4e6;"><i data-lucide="package"></i></div>
+                    <span class="vg-title">Nota entrega</span>
+                    <span class="vg-desc">Generar notas de entrega</span>
+                </a>
+                <a href="/ventas/devolucion-ne" class="vg-btn">
+                    <div class="vg-icon" style="color:#ea580c;background:#ffedd5;"><i data-lucide="rotate-ccw"></i></div>
+                    <span class="vg-title">Devolución N/E</span>
+                    <span class="vg-desc">Devolución de notas de entrega</span>
+                </a>
+                <a href="/cxc" class="vg-btn">
+                    <div class="vg-icon" style="color:#0369a1;background:#e0f2fe;"><i data-lucide="credit-card"></i></div>
+                    <span class="vg-title">CxC</span>
+                    <span class="vg-desc">Cuentas por Cobrar</span>
+                </a>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        lucide.createIcons();
+        setInterval(() => {
+            const el = document.getElementById('current-time');
+            if (el) el.textContent = new Date().toLocaleDateString('es-ES', { year:'numeric', month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' });
+        }, 1000);
+    </script>
+</body>
+</html>

@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JBPOS - Devolución</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <div class="app-container">
+        <header class="top-bar glass-panel">
+            <div class="logo-area">
+                <div class="logo-icon" style="background-color: #a16207;"><i data-lucide="corner-up-left"></i></div>
+                <h1 class="logo-text">DEVOLUCIÓN</h1>
+            </div>
+            <nav class="main-nav">
+                <a href="/" class="nav-link">Caja</a>
+                <a href="/productos" class="nav-link">Productos</a>
+                <a href="/ventas" class="nav-link active">Ventas</a>
+                                <a href="/compras" class="nav-link">Compras</a>
+<a href="/empresa" class="nav-link">Empresa</a>
+                <a href="#" class="nav-link">Usuarios</a>
+            </nav>
+            <div class="clock-area">
+                <i data-lucide="clock"></i>
+                <span id="current-time"></span>
+                <a href="/logout" class="btn-logout-header" title="Cerrar sesión"><i data-lucide="log-out" style="width:18px;height:18px;"></i></a>
+            </div>
+        </header>
+
+        <div class="breadcrumb-bar">
+            <a href="/ventas" class="breadcrumb-link"><i data-lucide="chevron-left" style="width:16px;"></i> Devoluciones</a>
+            <span class="breadcrumb-sep">/</span>
+            <span class="breadcrumb-current">{{ numero_devolucion }}</span>
+            <div style="margin-left:auto; display:flex; gap:0.5rem;">
+                <button class="btn-pill btn-pill-outline">Editar</button>
+                <button class="btn-pill btn-pill-success">Procesar</button>
+            </div>
+        </div>
+
+        <main class="quote-workspace">
+            <div class="quote-sheet">
+
+                <div class="quote-header">
+                    <div>
+                        <h1 class="quote-title">{{ numero_devolucion }}</h1>
+                        <div class="quote-status">
+                            <span class="status-dot"></span> Devolución
+                        </div>
+                    </div>
+                    <div class="quote-smart-btns">
+                        <button class="smart-btn"><i data-lucide="printer"></i> Imprimir</button>
+                        <button class="smart-btn"><i data-lucide="mail"></i> Enviar por Email</button>
+                        <button class="smart-btn"><i data-lucide="search"></i> Buscar Venta</button>
+                    </div>
+                </div>
+
+                <div class="quote-form-grid">
+                    <div class="quote-form-col">
+                        <div class="qf-row">
+                            <label>Venta original</label>
+                            <div class="qf-value">
+                                <select>
+                                    <option value="">Seleccione una venta...</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="qf-row">
+                            <label>Cliente</label>
+                            <div class="qf-value"><input type="text" placeholder="Nombre del cliente" readonly></div>
+                        </div>
+                        <div class="qf-row">
+                            <label>RTN/DNI</label>
+                            <div class="qf-value"><input type="text" placeholder="RTN o DNI del cliente" readonly></div>
+                        </div>
+                        <div class="qf-row">
+                            <label>Motivo devolución</label>
+                            <div class="qf-value">
+                                <select>
+                                    <option>Producto defectuoso</option>
+                                    <option>Producto equivocado</option>
+                                    <option>Cambio de producto</option>
+                                    <option>Cliente insatisfecho</option>
+                                    <option>Otro</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="qf-row">
+                            <label>Ref. Cliente</label>
+                            <div class="qf-value"><input type="text" placeholder="Referencia del cliente"></div>
+                        </div>
+                    </div>
+                    <div class="quote-form-col">
+                        <div class="qf-row">
+                            <label>Fecha de devolución</label>
+                            <div class="qf-value"><input type="date" id="return-date"></div>
+                        </div>
+                        <div class="qf-row">
+                            <label>Fecha venta original</label>
+                            <div class="qf-value"><input type="date" id="original-date" readonly></div>
+                        </div>
+                        <div class="qf-row">
+                            <label>Tipo devolución</label>
+                            <div class="qf-value">
+                                <select>
+                                    <option>Nota de Crédito</option>
+                                    <option>Reembolso</option>
+                                    <option>Cambio</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="qf-row">
+                            <label>Vendedor</label>
+                            <div class="qf-value"><input type="text" value="{{ user_name }}"></div>
+                        </div>
+                        <div class="qf-row">
+                            <label>Almacén</label>
+                            <div class="qf-value"><input type="text" value="Principal"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="quote-tabs">
+                    <span class="quote-tab active" data-tab="lines">Líneas del pedido</span>
+                    <span class="quote-tab" data-tab="info">Otra información</span>
+                    <span class="quote-tab" data-tab="notes">Notas</span>
+                </div>
+
+                <div id="tab-lines" class="tab-content" style="display:flex;flex-direction:column;flex:1;min-height:0;">
+                    <div class="quote-toolbar">
+                        <button class="toolbar-btn"><i data-lucide="plus-circle"></i> Agregar <kbd>Ins</kbd></button>
+                        <button class="toolbar-btn"><i data-lucide="edit"></i> Modificar <kbd>Ent</kbd></button>
+                        <button class="toolbar-btn"><i data-lucide="trash-2"></i> Borrar <kbd>Del</kbd></button>
+                        <span class="toolbar-divider"></span>
+                        <button class="toolbar-btn"><i data-lucide="file-text"></i> Facturar Lote</button>
+                        <button class="toolbar-btn"><i data-lucide="history"></i> <kbd>F2</kbd> Ult. Factura</button>
+                        <button class="toolbar-btn"><i data-lucide="upload"></i> Cargar <kbd>F4</kbd></button>
+                        <span class="toolbar-divider"></span>
+                        <button class="toolbar-btn toolbar-btn-primary"><i data-lucide="check-circle"></i> Totalizar <kbd>Esc</kbd></button>
+                    </div>
+
+                    <div class="quote-table-wrap">
+                        <table class="quote-table">
+                            <thead>
+                                <tr>
+                                    <th style="width:22%;">Producto</th>
+                                    <th style="width:18%;">Descripción</th>
+                                    <th style="width:8%; text-align:right;">Cant.</th>
+                                    <th style="width:12%; text-align:right;">P. Unitario</th>
+                                    <th style="width:8%; text-align:right;">Dto %</th>
+                                    <th style="width:10%; text-align:right;">Impuestos</th>
+                                    <th style="width:12%; text-align:right;">Subtotal</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><input type="text" placeholder="Escriba un producto..." class="link-input"></td>
+                                    <td><input type="text" placeholder="Descripción"></td>
+                                    <td style="text-align:right;"><input type="number" value="1" class="num-input"></td>
+                                    <td style="text-align:right;"><input type="text" value="0.00" class="num-input"></td>
+                                    <td style="text-align:right;"><input type="text" value="0" class="num-input"></td>
+                                    <td style="text-align:right;">
+                                        <select style="border:none;outline:none;background:transparent;font-family:inherit;font-size:0.9rem;text-align:right;cursor:pointer;">
+                                            <option>15% ISV</option>
+                                            <option>Exento</option>
+                                            <option>5% ISV</option>
+                                        </select>
+                                    </td>
+                                    <td style="text-align:right; font-weight:700; color:#dc2626;">0.00 L</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="quote-add-links">
+                        <a href="#"><i data-lucide="plus"></i> Agregar producto</a>
+                        <a href="#"><i data-lucide="layout-grid"></i> Catálogo</a>
+                    </div>
+
+                    <div class="quote-bottom">
+                        <div class="quote-totals">
+                            <div class="qt-line"><span>Base Imponible</span> <span>0.00 L</span></div>
+                            <div class="qt-line"><span>ISV (15%)</span> <span>0.00 L</span></div>
+                            <div class="qt-line"><span>Descuento</span> <span>0.00 L</span></div>
+                            <div class="qt-line qt-grand"><span>Total</span> <span>0.00 L</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tab-info" class="tab-content" style="display:none;flex:1;overflow-y:auto;padding-top:0.75rem;">
+                    <div class="quote-form-grid">
+                        <div class="quote-form-col">
+                            <h3 style="font-size:0.85rem;font-weight:700;color:#374151;margin-bottom:0.5rem;text-transform:uppercase;letter-spacing:0.04em;">Estado</h3>
+                            <div class="qf-row">
+                                <label>Estado devolución</label>
+                                <div class="qf-value">
+                                    <select>
+                                        <option>Pendiente</option>
+                                        <option>Aprobada</option>
+                                        <option>Rechazada</option>
+                                        <option>Completada</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="qf-row">
+                                <label>Revisado por</label>
+                                <div class="qf-value"><input type="text" placeholder="Nombre del revisor"></div>
+                            </div>
+                            <div class="qf-row">
+                                <label>Fecha aprobación</label>
+                                <div class="qf-value"><input type="date"></div>
+                            </div>
+                        </div>
+                        <div class="quote-form-col">
+                            <h3 style="font-size:0.85rem;font-weight:700;color:#374151;margin-bottom:0.5rem;text-transform:uppercase;letter-spacing:0.04em;">Reingreso</h3>
+                            <div class="qf-row">
+                                <label>Almacén destino</label>
+                                <div class="qf-value">
+                                    <select>
+                                        <option>Principal</option>
+                                        <option>Devoluciones</option>
+                                        <option>Defectuosos</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="qf-row">
+                                <label>Condición producto</label>
+                                <div class="qf-value">
+                                    <select>
+                                        <option>Buen estado</option>
+                                        <option>Dañado</option>
+                                        <option>Defectuoso</option>
+                                        <option>No reingresa</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div style="margin-top:1rem;">
+                                <label style="display:flex;align-items:center;gap:0.5rem;cursor:pointer;font-size:0.85rem;color:#374151;">
+                                    <input type="checkbox"> Reingresar al inventario
+                                </label>
+                                <label style="display:flex;align-items:center;gap:0.5rem;cursor:pointer;font-size:0.85rem;color:#374151;margin-top:0.3rem;">
+                                    <input type="checkbox"> Generar nota de crédito
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tab-notes" class="tab-content" style="display:none;flex:1;overflow-y:auto;padding-top:0.75rem;">
+                    <div class="quote-notes-header">
+                        <i data-lucide="file-text" style="width:20px;color:#6b7280;"></i>
+                        <span>Términos y condiciones de la devolución</span>
+                        <button class="btn-pill btn-pill-outline" id="btn-save-notes" style="margin-left:auto;font-size:0.7rem;">
+                            <i data-lucide="save" style="width:14px;"></i> Guardar como predeterminado
+                        </button>
+                    </div>
+                    <textarea class="quote-textarea" id="notas-textarea" placeholder="Escriba aquí las notas, términos y condiciones de la devolución...">{{ notas_default }}</textarea>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <script>
+        document.querySelectorAll('.quote-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.quote-tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                document.querySelectorAll('.tab-content').forEach(c => c.style.display = 'none');
+                const target = document.getElementById('tab-' + tab.dataset.tab);
+                if (target) target.style.display = 'flex';
+            });
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('return-date').value = today;
+        });
+
+        document.getElementById('btn-save-notes')?.addEventListener('click', async () => {
+            const notas = document.getElementById('notas-textarea').value;
+            const btn = document.getElementById('btn-save-notes');
+            btn.disabled = true;
+            btn.textContent = 'Guardando...';
+            try {
+                await fetch('/api/config/notas-devolucion', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({notas})
+                });
+                btn.innerHTML = '<i data-lucide="check" style="width:14px;"></i> Guardado';
+                setTimeout(() => {
+                    btn.innerHTML = '<i data-lucide="save" style="width:14px;"></i> Guardar como predeterminado';
+                    btn.disabled = false;
+                }, 2000);
+            } catch(e) {
+                btn.textContent = 'Error';
+                btn.disabled = false;
+            }
+            lucide.createIcons();
+        });
+
+        lucide.createIcons();
+        setInterval(() => {
+            const el = document.getElementById('current-time');
+            if (el) el.textContent = new Date().toLocaleDateString('es-ES', { year:'numeric', month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' });
+        }, 1000);
+    </script>
+</body>
+</html>

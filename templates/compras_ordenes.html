@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JBPOS - Órdenes de Compra</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <div class="app-container">
+        <header class="top-bar glass-panel">
+            <div class="logo-area">
+                <div class="logo-icon" style="background-color:#0891b2;"><i data-lucide="file-plus"></i></div>
+                <h1 class="logo-text">ÓRDENES DE COMPRA</h1>
+            </div>
+            <nav class="main-nav">
+                <a href="/" class="nav-link">Caja</a>
+                <a href="/productos" class="nav-link">Productos</a>
+                <a href="/ventas" class="nav-link">Ventas</a>
+                <a href="/compras" class="nav-link active">Compras</a>
+                <a href="/empresa" class="nav-link">Empresa</a>
+                <a href="#" class="nav-link">Usuarios</a>
+            </nav>
+            <div class="clock-area">
+                <i data-lucide="clock"></i>
+                <span id="current-time"></span>
+                <a href="/logout" class="btn-logout-header" title="Cerrar sesión"><i data-lucide="log-out" style="width:18px;height:18px;"></i></a>
+            </div>
+        </header>
+        <main class="catalog-main glass-panel">
+            <div class="catalog-toolbar">
+                <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
+                    <h2 style="font-size:1.25rem;font-weight:700;color:#111827;">Órdenes de Compra</h2>
+                    <select id="filtro-estado" onchange="cargarOrdenes()" style="padding:0.35rem 0.75rem;border:1px solid #d1d5db;border-radius:6px;font-size:0.85rem;">
+                        <option value="">Todas</option>
+                        <option value="Borrador">Borrador</option>
+                        <option value="Confirmado">Confirmadas</option>
+                        <option value="Recibido">Recibidas</option>
+                        <option value="Cancelado">Canceladas</option>
+                    </select>
+                    <select id="filtro-proveedor" onchange="cargarOrdenes()" style="padding:0.35rem 0.75rem;border:1px solid #d1d5db;border-radius:6px;font-size:0.85rem;">
+                        <option value="">Todos los proveedores</option>
+                    </select>
+                </div>
+                <div class="catalog-toolbar-actions">
+                    <a href="/compras" style="padding:0.35rem 0.75rem;border:1px solid #d1d5db;border-radius:6px;background:white;color:#374151;cursor:pointer;font-weight:500;font-size:0.8rem;text-decoration:none;display:inline-flex;align-items:center;gap:0.3rem;"><i data-lucide="chevron-left" style="width:14px;"></i> Regresar</a>
+                    <a href="/compras/ordenes/nueva" style="padding:0.5rem 1rem;border:none;border-radius:6px;background:#0891b2;color:white;cursor:pointer;font-weight:500;font-size:0.85rem;text-decoration:none;display:inline-flex;align-items:center;gap:0.4rem;"><i data-lucide="plus" style="width:14px;height:14px;"></i> Nueva Orden</a>
+                </div>
+            </div>
+            <div style="overflow-x:auto;">
+                <table style="width:100%;border-collapse:collapse;">
+                    <thead>
+                        <tr style="background:#f9fafb;border-bottom:2px solid #e5e7eb;">
+                            <th style="padding:0.75rem 1rem;text-align:left;font-size:0.8rem;font-weight:600;color:#374151;text-transform:uppercase;">#</th>
+                            <th style="padding:0.75rem 1rem;text-align:left;font-size:0.8rem;font-weight:600;color:#374151;text-transform:uppercase;">Fecha</th>
+                            <th style="padding:0.75rem 1rem;text-align:left;font-size:0.8rem;font-weight:600;color:#374151;text-transform:uppercase;">Proveedor</th>
+                            <th style="padding:0.75rem 1rem;text-align:center;font-size:0.8rem;font-weight:600;color:#374151;text-transform:uppercase;">Estado</th>
+                            <th style="padding:0.75rem 1rem;text-align:right;font-size:0.8rem;font-weight:600;color:#374151;text-transform:uppercase;">Total</th>
+                            <th style="padding:0.75rem 1rem;text-align:center;font-size:0.8rem;font-weight:600;color:#374151;text-transform:uppercase;">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ordenes-body"></tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        function cargarOrdenes() {
+            const estado = document.getElementById('filtro-estado').value;
+            const proveedorId = document.getElementById('filtro-proveedor').value;
+            let url = '/api/compras/ordenes?';
+            if (estado) url += 'estado=' + encodeURIComponent(estado) + '&';
+            if (proveedorId) url += 'proveedor_id=' + proveedorId;
+            fetch(url).then(r => r.json()).then(data => {
+                const tbody = document.getElementById('ordenes-body');
+                tbody.innerHTML = '';
+                if (!data.length) {
+                    tbody.innerHTML = '<tr><td colspan="6" style="padding:2rem;text-align:center;color:#9ca3af;">No hay órdenes de compra</td></tr>';
+                    return;
+                }
+                data.forEach(o => {
+                    const colores = { 'Borrador': '#92400e', 'Confirmado': '#1e40af', 'Recibido': '#166534', 'Cancelado': '#991b1b' };
+                    const fondos = { 'Borrador': '#fef3c7', 'Confirmado': '#dbeafe', 'Recibido': '#dcfce7', 'Cancelado': '#fee2e2' };
+                    const c = colores[o.estado] || '#374151';
+                    const f = fondos[o.estado] || '#f3f4f6';
+                    const tr = document.createElement('tr');
+                    tr.style.borderBottom = '1px solid #f3f4f6';
+                    tr.innerHTML = '<td style="padding:0.75rem 1rem;font-weight:600;color:#0891b2;">' + o.numero + '</td>' +
+                        '<td style="padding:0.75rem 1rem;color:#374151;font-size:0.9rem;">' + o.fecha.split('T')[0] + '</td>' +
+                        '<td style="padding:0.75rem 1rem;font-weight:500;color:#111827;">' + o.proveedor + '</td>' +
+                        '<td style="padding:0.75rem 1rem;text-align:center;"><span style="display:inline-block;padding:0.2rem 0.6rem;border-radius:999px;font-size:0.8rem;font-weight:600;background:' + f + ';color:' + c + ';">' + o.estado + '</span></td>' +
+                        '<td style="padding:0.75rem 1rem;text-align:right;font-weight:600;">L. ' + (o.total || 0).toFixed(2) + '</td>' +
+                        '<td style="padding:0.75rem 1rem;text-align:center;"><a href="/compras/ordenes/editar/' + o.id + '" style="padding:0.3rem 0.75rem;border:none;border-radius:4px;background:#0891b2;color:white;cursor:pointer;font-size:0.8rem;text-decoration:none;"><i data-lucide="eye" style="width:14px;height:14px;display:inline;"></i></a></td>';
+                    tbody.appendChild(tr);
+                });
+                lucide.createIcons();
+            });
+        }
+
+        function cargarProveedores() {
+            fetch('/api/compras/proveedores').then(r => r.json()).then(data => {
+                const sel = document.getElementById('filtro-proveedor');
+                data.forEach(p => {
+                    const opt = document.createElement('option');
+                    opt.value = p.id;
+                    opt.textContent = p.nombre;
+                    sel.appendChild(opt);
+                });
+            });
+        }
+
+        cargarProveedores();
+        cargarOrdenes();
+        lucide.createIcons();
+        setInterval(() => { const el = document.getElementById('current-time'); if(el) el.textContent = new Date().toLocaleDateString('es-ES', { year:'numeric', month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' }); }, 1000);
+    </script>
+</body>
+</html>

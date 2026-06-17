@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar Sesión - JBPOS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { display: flex; min-height: 100vh; background-color: #f8fafc; }
+        
+        /* Left Panel */
+        .left-panel {
+            flex: 1;
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 4rem;
+        }
+        .logo-box {
+            background-color: #eab308; /* Yellow */
+            width: 80px;
+            height: 80px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 15px -3px rgba(234, 179, 8, 0.3);
+        }
+        .left-panel h1 { font-size: 3rem; font-weight: 700; margin-bottom: 0.5rem; letter-spacing: -0.02em; }
+        .left-panel h2 { font-size: 1.25rem; font-weight: 400; color: #94a3b8; margin-bottom: 3rem; }
+        .features-list { list-style: none; }
+        .features-list li {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.25rem;
+            font-size: 1.1rem;
+            color: #cbd5e1;
+        }
+        .features-list li::before {
+            content: "•";
+            color: #eab308;
+            font-size: 1.5rem;
+        }
+
+        /* Right Panel */
+        .right-panel {
+            flex: 1;
+            background-color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+        }
+        .login-box {
+            width: 100%;
+            max-width: 400px;
+        }
+        .login-box h2 { font-size: 1.875rem; font-weight: 700; color: #0f172a; margin-bottom: 0.5rem; }
+        .login-box p { color: #64748b; margin-bottom: 2.5rem; font-size: 0.95rem; }
+        
+        .form-group { margin-bottom: 1.5rem; position: relative; }
+        .form-group label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 0.5rem;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 1rem;
+            color: #0f172a;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .form-group input:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1); }
+        
+        .password-toggle {
+            position: absolute;
+            right: 1rem;
+            top: 2.3rem;
+            cursor: pointer;
+            color: #94a3b8;
+        }
+        .password-toggle:hover { color: #475569; }
+
+        .btn-login {
+            width: 100%;
+            background-color: #1e293b;
+            color: white;
+            border: none;
+            padding: 0.875rem;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            margin-top: 1rem;
+        }
+        .btn-login:hover { background-color: #0f172a; }
+        
+        .error-message {
+            color: #ef4444;
+            font-size: 0.875rem;
+            margin-top: 1rem;
+            text-align: center;
+            display: none;
+        }
+
+        .footer-text {
+            text-align: center;
+            color: #94a3b8;
+            font-size: 0.75rem;
+            margin-top: 3rem;
+        }
+
+        @media (max-width: 768px) {
+            body { flex-direction: column; }
+            .left-panel { padding: 3rem 2rem; }
+            .right-panel { padding: 3rem 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Left Panel -->
+    <div class="left-panel">
+        <div style="max-width: 500px; margin: 0 auto;">
+            <div class="logo-box">
+                <i data-lucide="store" style="width: 40px; height: 40px; color: #1e293b;"></i>
+            </div>
+            <h1>JBPOS</h1>
+            <h2>Sistema de Gestión Empresarial y Punto de Venta</h2>
+            
+            <ul class="features-list">
+                <li>Facturación y ventas rápidas</li>
+                <li>Control de inventarios multi-bodega</li>
+                <li>Reportes y análisis en tiempo real</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Right Panel -->
+    <div class="right-panel">
+        <div class="login-box">
+            <h2>Iniciar sesión</h2>
+            <p>Ingresa tus credenciales para continuar</p>
+
+            <form id="login-form">
+                <div class="form-group">
+                    <label>Usuario</label>
+                    <input type="text" id="username" placeholder="admin" required autocomplete="username">
+                </div>
+                
+                <div class="form-group">
+                    <label>Contraseña</label>
+                    <input type="password" id="password" placeholder="••••••••" required autocomplete="current-password">
+                    <i data-lucide="eye" class="password-toggle" id="toggle-pwd"></i>
+                </div>
+
+                <div class="error-message" id="error-msg">Usuario o contraseña incorrectos.</div>
+
+                <button type="submit" class="btn-login" id="btn-submit">Ingresar</button>
+            </form>
+
+            <div class="footer-text">
+                &copy; 2026 JBPOS. Todos los derechos reservados.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        // Toggle password visibility
+        const togglePwd = document.getElementById('toggle-pwd');
+        const pwdInput = document.getElementById('password');
+
+        togglePwd.addEventListener('click', () => {
+            const type = pwdInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            pwdInput.setAttribute('type', type);
+            if (type === 'text') {
+                togglePwd.setAttribute('data-lucide', 'eye-off');
+            } else {
+                togglePwd.setAttribute('data-lucide', 'eye');
+            }
+            lucide.createIcons();
+        });
+
+        // Form submission
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btn-submit');
+            const errorMsg = document.getElementById('error-msg');
+            
+            btn.disabled = true;
+            btn.textContent = 'Verificando...';
+            errorMsg.style.display = 'none';
+
+            try {
+                const response = await fetch('/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        username: document.getElementById('username').value,
+                        password: pwdInput.value
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.success) {
+                    window.location.href = '/';
+                } else {
+                    errorMsg.textContent = data.message || 'Error al iniciar sesión.';
+                    errorMsg.style.display = 'block';
+                }
+            } catch (err) {
+                errorMsg.textContent = 'Error de conexión con el servidor.';
+                errorMsg.style.display = 'block';
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Ingresar';
+            }
+        });
+    </script>
+</body>
+</html>

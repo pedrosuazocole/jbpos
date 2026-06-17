@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JBPOS - Cuentas por Pagar</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <div class="app-container">
+        <header class="top-bar glass-panel">
+            <div class="logo-area">
+                <div class="logo-icon" style="background-color: #14b8a6;"><i data-lucide="credit-card"></i></div>
+                <h1 class="logo-text">CUENTAS POR PAGAR</h1>
+            </div>
+            <nav class="main-nav">
+                <a href="/" class="nav-link">Caja</a>
+                <a href="/productos" class="nav-link">Productos</a>
+                <a href="/ventas" class="nav-link">Ventas</a>
+                <a href="/compras" class="nav-link active">Compras</a>
+                <a href="/empresa" class="nav-link">Empresa</a>
+                <a href="#" class="nav-link">Usuarios</a>
+            </nav>
+            <div class="clock-area">
+                <i data-lucide="clock"></i>
+                <span id="current-time"></span>
+                <a href="/logout" class="btn-logout-header" title="Cerrar sesión"><i data-lucide="log-out" style="width:18px;height:18px;"></i></a>
+            </div>
+        </header>
+        <main class="catalog-main glass-panel">
+            <div class="catalog-toolbar">
+                <div style="display:flex;align-items:center;gap:1rem;">
+                    <h2 style="font-size:1.25rem;font-weight:700;color:#111827;">Cuentas por Pagar</h2>
+                    <select id="filtro-estado" onchange="cargarCxp()" style="padding:0.35rem 0.75rem;border:1px solid #d1d5db;border-radius:6px;font-size:0.85rem;">
+                        <option value="">Todos</option>
+                        <option value="Pendiente">Pendientes</option>
+                        <option value="Parcial">Parciales</option>
+                        <option value="Pagado">Pagadas</option>
+                    </select>
+                    <select id="filtro-proveedor" onchange="cargarCxp()" style="padding:0.35rem 0.75rem;border:1px solid #d1d5db;border-radius:6px;font-size:0.85rem;">
+                        <option value="">Todos los proveedores</option>
+                    </select>
+                </div>
+                <div class="catalog-toolbar-actions">
+                    <a href="/compras" style="padding:0.35rem 0.75rem;border:1px solid #d1d5db;border-radius:6px;background:white;color:#374151;cursor:pointer;font-weight:500;font-size:0.8rem;text-decoration:none;display:inline-flex;align-items:center;gap:0.3rem;"><i data-lucide="chevron-left" style="width:14px;"></i> Regresar</a>
+                    <span class="catalog-count" id="total-pendiente" style="font-size:0.85rem;color:var(--text-muted);">Cargando...</span>
+                </div>
+            </div>
+            <div style="overflow-x:auto;">
+                <table class="cxp-table" style="width:100%;border-collapse:collapse;">
+                    <thead>
+                        <tr style="background:#f9fafb;border-bottom:2px solid #e5e7eb;">
+                            <th style="padding:0.75rem 1rem;text-align:left;font-size:0.8rem;font-weight:600;color:#374151;text-transform:uppercase;">Proveedor</th>
+                            <th style="padding:0.75rem 1rem;text-align:left;font-size:0.8rem;font-weight:600;color:#374151;text-transform:uppercase;">Emisión</th>
+                            <th style="padding:0.75rem 1rem;text-align:left;font-size:0.8rem;font-weight:600;color:#374151;text-transform:uppercase;">Vencimiento</th>
+                            <th style="padding:0.75rem 1rem;text-align:right;font-size:0.8rem;font-weight:600;color:#374151;text-transform:uppercase;">Total</th>
+                            <th style="padding:0.75rem 1rem;text-align:right;font-size:0.8rem;font-weight:600;color:#374151;text-transform:uppercase;">Saldo</th>
+                            <th style="padding:0.75rem 1rem;text-align:center;font-size:0.8rem;font-weight:600;color:#374151;text-transform:uppercase;">Estado</th>
+                            <th style="padding:0.75rem 1rem;text-align:center;font-size:0.8rem;font-weight:600;color:#374151;text-transform:uppercase;">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cxp-body"></tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal de Pago -->
+    <div id="pago-modal" class="modal-overlay" style="display:none;">
+        <div class="modal-content" style="max-width:480px;">
+            <div class="modal-header">
+                <h3>Registrar Pago</h3>
+                <button onclick="cerrarPago()" style="background:none;border:none;font-size:1.5rem;cursor:pointer;color:#6b7280;">&times;</button>
+            </div>
+            <div class="modal-body" style="padding:1.5rem;">
+                <p style="margin-bottom:1rem;color:#374151;"><strong id="pago-proveedor"></strong> &mdash; Saldo: <strong id="pago-saldo" style="color:#059669;"></strong></p>
+                <div style="margin-bottom:1rem;">
+                    <label style="display:block;font-size:0.875rem;font-weight:500;color:#374151;margin-bottom:0.25rem;">Monto a pagar</label>
+                    <input type="number" id="pago-monto" step="0.01" min="0.01" style="width:100%;padding:0.5rem 0.75rem;border:2px solid #d1d5db;border-radius:6px;font-size:1rem;" oninput="validarMonto()">
+                    <small style="color:#6b7280;" id="pago-error"></small>
+                </div>
+                <div style="margin-bottom:1rem;">
+                    <label style="display:block;font-size:0.875rem;font-weight:500;color:#374151;margin-bottom:0.25rem;">Método de pago</label>
+                    <select id="pago-metodo" style="width:100%;padding:0.5rem 0.75rem;border:2px solid #d1d5db;border-radius:6px;font-size:1rem;">
+                        <option value="Efectivo">Efectivo</option>
+                        <option value="Transferencia">Transferencia</option>
+                        <option value="Cheque">Cheque</option>
+                        <option value="Débito">Débito</option>
+                        <option value="Crédito">Crédito</option>
+                    </select>
+                </div>
+                <div style="margin-bottom:1rem;">
+                    <label style="display:block;font-size:0.875rem;font-weight:500;color:#374151;margin-bottom:0.25rem;">Referencia</label>
+                    <input type="text" id="pago-referencia" style="width:100%;padding:0.5rem 0.75rem;border:2px solid #d1d5db;border-radius:6px;font-size:1rem;" placeholder="Núm. cheque / transferencia">
+                </div>
+                <div style="display:flex;gap:0.5rem;justify-content:flex-end;">
+                    <button onclick="cerrarPago()" style="padding:0.5rem 1rem;border:1px solid #d1d5db;border-radius:6px;background:white;cursor:pointer;color:#374151;">Cancelar</button>
+                    <button id="btn-pagar" onclick="pagarCxp()" style="padding:0.5rem 1.5rem;border:none;border-radius:6px;background:#059669;color:white;cursor:pointer;font-weight:600;" disabled>Pagar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let cxpActual = null;
+
+        function cargarCxp() {
+            const estado = document.getElementById('filtro-estado').value;
+            const proveedorId = document.getElementById('filtro-proveedor').value;
+            let url = '/api/compras/cxp?';
+            if (estado) url += 'estado=' + encodeURIComponent(estado) + '&';
+            if (proveedorId) url += 'proveedor_id=' + proveedorId;
+            fetch(url).then(r => r.json()).then(data => {
+                const tbody = document.getElementById('cxp-body');
+                tbody.innerHTML = '';
+                let totalPend = 0;
+                data.forEach(c => {
+                    if (c.estado !== 'Pagado') totalPend += c.saldo_pendiente;
+                    const vencida = c.dias_restantes < 0 && c.estado !== 'Pagado';
+                    const estadoColor = c.estado === 'Pagado' ? '#059669' : c.estado === 'Parcial' ? '#f59e0b' : (vencida ? '#dc2626' : '#374151');
+                    const estadoLabel = vencida && c.estado !== 'Pagado' ? 'Vencida' : c.estado;
+                    const badge = '<span style="display:inline-block;padding:0.2rem 0.6rem;border-radius:999px;font-size:0.8rem;font-weight:600;background:' + estadoColor + '22;color:' + estadoColor + ';">' + estadoLabel + '</span>';
+                    const puedePagar = c.estado !== 'Pagado';
+                    tr = document.createElement('tr');
+                    tr.style.borderBottom = '1px solid #f3f4f6';
+                    tr.innerHTML = '<td style="padding:0.75rem 1rem;font-weight:500;color:#111827;">' + c.proveedor + '</td>' +
+                        '<td style="padding:0.75rem 1rem;color:#374151;font-size:0.9rem;">' + c.fecha_emision.split('T')[0] + '</td>' +
+                        '<td style="padding:0.75rem 1rem;color:' + (vencida ? '#dc2626' : '#374151') + ';font-size:0.9rem;">' + c.fecha_vencimiento.split('T')[0] + '</td>' +
+                        '<td style="padding:0.75rem 1rem;text-align:right;font-weight:500;">L. ' + c.monto_total.toFixed(2) + '</td>' +
+                        '<td style="padding:0.75rem 1rem;text-align:right;font-weight:600;color:' + (c.saldo_pendiente > 0 ? '#059669' : '#111827') + ';">L. ' + c.saldo_pendiente.toFixed(2) + '</td>' +
+                        '<td style="padding:0.75rem 1rem;text-align:center;">' + badge + '</td>' +
+                        '<td style="padding:0.75rem 1rem;text-align:center;">' +
+                        (puedePagar ? '<button onclick="abrirPago(' + c.id + ',\'' + c.proveedor.replace(/'/g,"\\'") + '\',' + c.saldo_pendiente + ')" style="padding:0.3rem 0.75rem;border:none;border-radius:4px;background:#059669;color:white;cursor:pointer;font-size:0.8rem;"><i data-lucide="dollar-sign" style="width:14px;height:14px;display:inline;"></i> Pagar</button>' : '<span style="color:#9ca3af;">&mdash;</span>') +
+                        '</td>';
+                    tbody.appendChild(tr);
+                });
+                lucide.createIcons();
+                document.getElementById('total-pendiente').textContent = 'Total pendiente: L. ' + totalPend.toFixed(2);
+            });
+        }
+
+        function cargarProveedores() {
+            fetch('/api/compras/proveedores').then(r => r.json()).then(data => {
+                const sel = document.getElementById('filtro-proveedor');
+                data.forEach(p => {
+                    const opt = document.createElement('option');
+                    opt.value = p.id;
+                    opt.textContent = p.nombre;
+                    sel.appendChild(opt);
+                });
+            });
+        }
+
+        function abrirPago(id, proveedor, saldo) {
+            cxpActual = id;
+            document.getElementById('pago-proveedor').textContent = proveedor;
+            document.getElementById('pago-saldo').textContent = 'L. ' + saldo.toFixed(2);
+            document.getElementById('pago-monto').value = saldo.toFixed(2);
+            document.getElementById('pago-monto').max = saldo;
+            document.getElementById('pago-error').textContent = '';
+            document.getElementById('btn-pagar').disabled = false;
+            document.getElementById('pago-modal').style.display = 'flex';
+        }
+
+        function cerrarPago() {
+            document.getElementById('pago-modal').style.display = 'none';
+            cxpActual = null;
+        }
+
+        function validarMonto() {
+            const saldo = parseFloat(document.getElementById('pago-saldo').textContent.replace('L. ',''));
+            const monto = parseFloat(document.getElementById('pago-monto').value) || 0;
+            if (monto <= 0 || monto > saldo) {
+                document.getElementById('pago-error').textContent = 'Monto debe ser entre 0.01 y ' + saldo.toFixed(2);
+                document.getElementById('btn-pagar').disabled = true;
+            } else {
+                document.getElementById('pago-error').textContent = '';
+                document.getElementById('btn-pagar').disabled = false;
+            }
+        }
+
+        function pagarCxp() {
+            const monto = parseFloat(document.getElementById('pago-monto').value);
+            const metodo = document.getElementById('pago-metodo').value;
+            const referencia = document.getElementById('pago-referencia').value;
+            fetch('/api/compras/cxp/' + cxpActual + '/pagar', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({monto: monto, metodo: metodo, referencia: referencia})
+            }).then(r => r.json()).then(data => {
+                if (data.error) { alert('Error: ' + data.error); return; }
+                cerrarPago();
+                cargarCxp();
+                showToast('Pago registrado: L. ' + monto.toFixed(2));
+            }).catch(e => alert('Error al procesar pago'));
+        }
+
+        function showToast(msg) {
+            const d = document.createElement('div');
+            d.style.cssText = 'position:fixed;bottom:2rem;right:2rem;background:#059669;color:white;padding:0.75rem 1.5rem;border-radius:8px;font-size:0.95rem;font-weight:500;z-index:9999;box-shadow:0 4px 12px rgba(0,0,0,0.15);';
+            d.textContent = msg;
+            document.body.appendChild(d);
+            setTimeout(() => d.remove(), 3000);
+        }
+
+        cargarProveedores();
+        cargarCxp();
+        lucide.createIcons();
+        setInterval(() => { const el = document.getElementById('current-time'); if(el) el.textContent = new Date().toLocaleDateString('es-ES', { year:'numeric', month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' }); }, 1000);
+    </script>
+</body>
+</html>

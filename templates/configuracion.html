@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JBPOS - Configuración</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <div class="app-container">
+        <header class="top-bar glass-panel">
+            <div class="logo-area">
+                <div class="logo-icon" style="background-color:#6366f1;"><i data-lucide="settings"></i></div>
+                <h1 class="logo-text">CONFIGURACIÓN</h1>
+            </div>
+            <nav class="main-nav">
+                <a href="/" class="nav-link">Caja</a>
+                <a href="/productos" class="nav-link">Productos</a>
+                <a href="/ventas" class="nav-link">Ventas</a>
+                                <a href="/compras" class="nav-link">Compras</a>
+<a href="/empresa" class="nav-link active">Empresa</a>
+                <a href="#" class="nav-link">Usuarios</a>
+            </nav>
+            <div class="clock-area">
+                <i data-lucide="clock"></i>
+                <span id="current-time"></span>
+                <a href="/logout" class="btn-logout-header" title="Cerrar sesión"><i data-lucide="log-out" style="width:18px;height:18px;"></i></a>
+            </div>
+        </header>
+        <div class="breadcrumb-bar">
+            <a href="/empresa" class="breadcrumb-link"><i data-lucide="chevron-left" style="width:16px;"></i> Empresa</a>
+            <span class="breadcrumb-sep">/</span>
+            <span class="breadcrumb-current">Configuración</span>
+            <div style="margin-left:auto; display:flex; gap:0.5rem;">
+                <button class="btn-pill btn-pill-success" id="btn-save-config">Guardar</button>
+            </div>
+        </div>
+        <main class="quote-workspace">
+            <div class="quote-sheet">
+                <div class="quote-header">
+                    <div>
+                        <h1 class="quote-title">Configuración del Sistema</h1>
+                        <div class="quote-status">
+                            <span class="status-dot"></span> General
+                        </div>
+                    </div>
+                </div>
+                <div class="quote-tabs">
+                    <span class="quote-tab active" data-tab="general">General</span>
+                    <span class="quote-tab" data-tab="impuestos">Impuestos</span>
+                    <span class="quote-tab" data-tab="impresion">Impresión</span>
+                    <span class="quote-tab" data-tab="moneda">Moneda</span>
+                </div>
+
+                <div id="tab-general" class="tab-content" style="display:flex;">
+                    <div class="quote-form-grid" style="padding-top:1rem;">
+                        <div class="quote-form-col">
+                            <h3 style="font-size:0.85rem;font-weight:700;color:#374151;margin-bottom:0.75rem;text-transform:uppercase;letter-spacing:0.04em;">Empresa</h3>
+                            <div class="qf-row">
+                                <label>Nombre comercial</label>
+                                <div class="qf-value"><input type="text" id="cfg-nombre" placeholder="Nombre de la empresa"></div>
+                            </div>
+                            <div class="qf-row">
+                                <label>RTN</label>
+                                <div class="qf-value"><input type="text" id="cfg-rtn" placeholder="RTN de la empresa"></div>
+                            </div>
+                            <div class="qf-row">
+                                <label>Teléfono</label>
+                                <div class="qf-value"><input type="text" id="cfg-telefono" placeholder="Teléfono de contacto"></div>
+                            </div>
+                            <div class="qf-row">
+                                <label>Email</label>
+                                <div class="qf-value"><input type="email" id="cfg-email" placeholder="Correo electrónico"></div>
+                            </div>
+                            <div class="qf-row">
+                                <label>Dirección</label>
+                                <div class="qf-value"><input type="text" id="cfg-direccion" placeholder="Dirección fiscal"></div>
+                            </div>
+                        </div>
+                        <div class="quote-form-col">
+                            <h3 style="font-size:0.85rem;font-weight:700;color:#374151;margin-bottom:0.75rem;text-transform:uppercase;letter-spacing:0.04em;">Sistema</h3>
+                            <div class="qf-row">
+                                <label>Idioma</label>
+                                <div class="qf-value">
+                                    <select id="cfg-idioma">
+                                        <option>Español</option>
+                                        <option>Inglés</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="qf-row">
+                                <label>Zona horaria</label>
+                                <div class="qf-value">
+                                    <select id="cfg-zona">
+                                        <option>América/Tegucigalpa (UTC-6)</option>
+                                        <option>América/Guatemala (UTC-6)</option>
+                                        <option>América/El_Salvador (UTC-6)</option>
+                                        <option>América/Managua (UTC-6)</option>
+                                        <option>América/Costa_Rica (UTC-6)</option>
+                                        <option>América/Panama (UTC-5)</option>
+                                        <option>América/Mexico_City (UTC-6)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="qf-row">
+                                <label>Almacén predet.</label>
+                                <div class="qf-value"><input type="text" id="cfg-almacen" value="Principal"></div>
+                            </div>
+                            <div class="qf-row" style="margin-top:0.5rem;">
+                                <label style="display:flex;align-items:center;gap:0.5rem;cursor:pointer;font-size:0.85rem;color:#374151;">
+                                    <input type="checkbox" id="cfg-control-stock" checked> Control de stock
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tab-impuestos" class="tab-content" style="display:none;">
+                    <div class="quote-form-grid" style="padding-top:1rem;">
+                        <div class="quote-form-col">
+                            <h3 style="font-size:0.85rem;font-weight:700;color:#374151;margin-bottom:0.75rem;text-transform:uppercase;letter-spacing:0.04em;">Impuestos</h3>
+                            <div class="qf-row">
+                                <label>Impuesto predet.</label>
+                                <div class="qf-value">
+                                    <select id="cfg-impuesto">
+                                        <option>15% ISV</option>
+                                        <option>Exento</option>
+                                        <option>5% ISV</option>
+                                        <option>18% ISV</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="qf-row">
+                                <label>Incluir impuesto en precio</label>
+                                <div class="qf-value">
+                                    <select id="cfg-precio-incluye">
+                                        <option>No</option>
+                                        <option>Sí</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tab-impresion" class="tab-content" style="display:none;">
+                    <div class="quote-form-grid" style="padding-top:1rem;">
+                        <div class="quote-form-col">
+                            <h3 style="font-size:0.85rem;font-weight:700;color:#374151;margin-bottom:0.75rem;text-transform:uppercase;letter-spacing:0.04em;">Impresión</h3>
+                            <div class="qf-row">
+                                <label>Impresora predet.</label>
+                                <div class="qf-value"><input type="text" id="cfg-impresora" placeholder="Nombre de la impresora"></div>
+                            </div>
+                            <div class="qf-row">
+                                <label>Tamaño papel</label>
+                                <div class="qf-value">
+                                    <select id="cfg-papel">
+                                        <option>Ticket (80mm)</option>
+                                        <option>Carta</option>
+                                        <option>Ofício</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="qf-row">
+                                <label>Copias</label>
+                                <div class="qf-value"><input type="number" id="cfg-copias" value="1" min="1" max="5"></div>
+                            </div>
+                            <div style="margin-top:1rem;">
+                                <label style="display:flex;align-items:center;gap:0.5rem;cursor:pointer;font-size:0.85rem;color:#374151;">
+                                    <input type="checkbox" id="cfg-corte-parcial"> Corte parcial al finalizar
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tab-moneda" class="tab-content" style="display:none;">
+                    <div class="quote-form-grid" style="padding-top:1rem;">
+                        <div class="quote-form-col">
+                            <h3 style="font-size:0.85rem;font-weight:700;color:#374151;margin-bottom:0.75rem;text-transform:uppercase;letter-spacing:0.04em;">Moneda</h3>
+                            <div class="qf-row">
+                                <label>Moneda local</label>
+                                <div class="qf-value">
+                                    <select id="cfg-moneda">
+                                        <option value="HNL">Lempira (HNL)</option>
+                                        <option value="USD">Dólar (USD)</option>
+                                        <option value="GTQ">Quetzal (GTQ)</option>
+                                        <option value="NIO">Córdoba (NIO)</option>
+                                        <option value="CRC">Colón (CRC)</option>
+                                        <option value="MXN">Peso (MXN)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="qf-row">
+                                <label>Símbolo</label>
+                                <div class="qf-value"><input type="text" id="cfg-simbolo" value="L."></div>
+                            </div>
+                            <div class="qf-row">
+                                <label>Decimales</label>
+                                <div class="qf-value">
+                                    <select id="cfg-decimales">
+                                        <option>2</option>
+                                        <option>0</option>
+                                        <option>3</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="qf-row">
+                                <label>Formato</label>
+                                <div class="qf-value">
+                                    <select id="cfg-formato-moneda">
+                                        <option>1,000.00</option>
+                                        <option>1.000,00</option>
+                                        <option>1 000,00</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script>
+        lucide.createIcons();
+        document.querySelectorAll('.quote-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.quote-tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                document.querySelectorAll('.tab-content').forEach(c => c.style.display = 'none');
+                const target = document.getElementById('tab-' + tab.dataset.tab);
+                if (target) target.style.display = 'flex';
+            });
+        });
+        setInterval(() => { const el = document.getElementById('current-time'); if(el) el.textContent = new Date().toLocaleDateString('es-ES', { year:'numeric', month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' }); }, 1000);
+    </script>
+</body>
+</html>

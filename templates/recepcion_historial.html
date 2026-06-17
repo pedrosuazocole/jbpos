@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JBPOS - Historial de Recepciones</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <div class="app-container">
+        <header class="top-bar glass-panel">
+            <div class="logo-area">
+                <div class="logo-icon" style="background-color: #8b5cf6;"><i data-lucide="history"></i></div>
+                <h1 class="logo-text">HISTORIAL DE RECEPCIONES</h1>
+            </div>
+            <nav class="main-nav">
+                <a href="/" class="nav-link">Caja</a>
+                <a href="/productos" class="nav-link">Productos</a>
+                <a href="/ventas" class="nav-link">Ventas</a>
+                <a href="/compras" class="nav-link active">Compras</a>
+                <a href="/empresa" class="nav-link">Empresa</a>
+                <a href="#" class="nav-link">Usuarios</a>
+            </nav>
+            <div class="clock-area">
+                <i data-lucide="clock"></i>
+                <span id="current-time"></span>
+                <a href="/logout" class="btn-logout-header" title="Cerrar sesión"><i data-lucide="log-out" style="width:18px;height:18px;"></i></a>
+            </div>
+        </header>
+        <main class="catalog-main glass-panel">
+            <div class="catalog-toolbar">
+                <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
+                    <h2 style="font-size:1.25rem;font-weight:700;color:#111827;">Historial</h2>
+                    <select id="filtro-proveedor" style="padding:0.35rem 0.75rem;border:1px solid #d1d5db;border-radius:6px;font-size:0.85rem;">
+                        <option value="">Todos los proveedores</option>
+                    </select>
+                    <input type="date" id="filtro-desde" style="padding:0.35rem 0.75rem;border:1px solid #d1d5db;border-radius:6px;font-size:0.85rem;">
+                    <input type="date" id="filtro-hasta" style="padding:0.35rem 0.75rem;border:1px solid #d1d5db;border-radius:6px;font-size:0.85rem;">
+                    <button onclick="cargarHistorial()" style="padding:0.35rem 1rem;border:none;border-radius:6px;background:#8b5cf6;color:white;cursor:pointer;font-weight:500;font-size:0.85rem;"><i data-lucide="search" style="width:14px;height:14px;display:inline;"></i> Buscar</button>
+                    <a href="/compras" style="padding:0.35rem 0.75rem;border:1px solid #d1d5db;border-radius:6px;background:white;color:#374151;cursor:pointer;font-weight:500;font-size:0.8rem;text-decoration:none;display:inline-flex;align-items:center;gap:0.3rem;"><i data-lucide="chevron-left" style="width:14px;"></i> Regresar</a>
+                </div>
+            </div>
+            <div style="overflow-x:auto;">
+                <table style="width:100%;border-collapse:collapse;">
+                    <thead>
+                        <tr style="background:#f9fafb;border-bottom:2px solid #e5e7eb;">
+                            <th style="padding:0.75rem 1rem;text-align:left;font-size:0.8rem;font-weight:600;color:#374151;text-transform:uppercase;">#</th>
+                            <th style="padding:0.75rem 1rem;text-align:left;font-size:0.8rem;font-weight:600;color:#374151;text-transform:uppercase;">Fecha</th>
+                            <th style="padding:0.75rem 1rem;text-align:left;font-size:0.8rem;font-weight:600;color:#374151;text-transform:uppercase;">Factura</th>
+                            <th style="padding:0.75rem 1rem;text-align:left;font-size:0.8rem;font-weight:600;color:#374151;text-transform:uppercase;">Proveedor</th>
+                            <th style="padding:0.75rem 1rem;text-align:right;font-size:0.8rem;font-weight:600;color:#374151;text-transform:uppercase;">Total</th>
+                            <th style="padding:0.75rem 1rem;text-align:center;font-size:0.8rem;font-weight:600;color:#374151;text-transform:uppercase;">CxP</th>
+                            <th style="padding:0.75rem 1rem;text-align:center;font-size:0.8rem;font-weight:600;color:#374151;text-transform:uppercase;">Detalle</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historial-body"></tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal Detalle -->
+    <div id="detalle-modal" class="modal-overlay" style="display:none;">
+        <div class="modal-content" style="max-width:600px;">
+            <div class="modal-header">
+                <h3>Detalle de Recepción #<span id="detalle-id"></span></h3>
+                <button onclick="cerrarDetalle()" style="background:none;border:none;font-size:1.5rem;cursor:pointer;color:#6b7280;">&times;</button>
+            </div>
+            <div class="modal-body" style="padding:1.5rem;max-height:400px;overflow-y:auto;">
+                <p style="margin-bottom:1rem;color:#374151;"><strong>Proveedor:</strong> <span id="detalle-proveedor"></span> &mdash; <strong>Total:</strong> L. <span id="detalle-total"></span></p>
+                <table style="width:100%;border-collapse:collapse;">
+                    <thead><tr style="background:#f9fafb;border-bottom:1px solid #e5e7eb;"><th style="padding:0.5rem;text-align:left;font-size:0.8rem;font-weight:600;color:#374151;">Producto</th><th style="padding:0.5rem;text-align:right;font-size:0.8rem;font-weight:600;color:#374151;">Cant.</th><th style="padding:0.5rem;text-align:right;font-size:0.8rem;font-weight:600;color:#374151;">Costo</th><th style="padding:0.5rem;text-align:right;font-size:0.8rem;font-weight:600;color:#374151;">Subtotal</th></tr></thead>
+                    <tbody id="detalle-body"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function cargarHistorial() {
+            const proveedorId = document.getElementById('filtro-proveedor').value;
+            const desde = document.getElementById('filtro-desde').value;
+            const hasta = document.getElementById('filtro-hasta').value;
+            let url = '/api/compras/recepciones?';
+            if (proveedorId) url += 'proveedor_id=' + proveedorId + '&';
+            if (desde) url += 'desde=' + desde + '&';
+            if (hasta) url += 'hasta=' + hasta;
+            fetch(url).then(r => r.json()).then(data => {
+                const tbody = document.getElementById('historial-body');
+                tbody.innerHTML = '';
+                if (!data.length) {
+                    tbody.innerHTML = '<tr><td colspan="7" style="padding:2rem;text-align:center;color:#9ca3af;">No hay recepciones registradas</td></tr>';
+                    return;
+                }
+                data.forEach(r => {
+                    const tr = document.createElement('tr');
+                    tr.style.borderBottom = '1px solid #f3f4f6';
+                    const cxpIcon = r.generar_cxp ? '<span style="color:#059669;font-weight:600;">Sí</span>' : '<span style="color:#9ca3af;">No</span>';
+                    tr.innerHTML = '<td style="padding:0.75rem 1rem;font-weight:500;color:#111827;">' + r.id + '</td>' +
+                        '<td style="padding:0.75rem 1rem;color:#374151;font-size:0.9rem;">' + r.fecha.split('T')[0] + '</td>' +
+                        '<td style="padding:0.75rem 1rem;color:#374151;">' + r.num_factura + '</td>' +
+                        '<td style="padding:0.75rem 1rem;font-weight:500;color:#111827;">' + r.proveedor + '</td>' +
+                        '<td style="padding:0.75rem 1rem;text-align:right;font-weight:600;">L. ' + r.total.toFixed(2) + '</td>' +
+                        '<td style="padding:0.75rem 1rem;text-align:center;">' + cxpIcon + '</td>' +
+                        '<td style="padding:0.75rem 1rem;text-align:center;"><button onclick="verDetalle(' + r.id + ',\'' + r.proveedor.replace(/'/g,"\\'") + '\',' + r.total + ',\'' + JSON.stringify(r.detalles).replace(/'/g,"\\'") + '\')" style="padding:0.3rem 0.75rem;border:none;border-radius:4px;background:#8b5cf6;color:white;cursor:pointer;font-size:0.8rem;"><i data-lucide="eye" style="width:14px;height:14px;display:inline;"></i></button></td>';
+                    tbody.appendChild(tr);
+                });
+                lucide.createIcons();
+            });
+        }
+
+        function cargarProveedores() {
+            fetch('/api/compras/proveedores').then(r => r.json()).then(data => {
+                const sel = document.getElementById('filtro-proveedor');
+                data.forEach(p => {
+                    const opt = document.createElement('option');
+                    opt.value = p.id;
+                    opt.textContent = p.nombre;
+                    sel.appendChild(opt);
+                });
+            });
+        }
+
+        function verDetalle(id, proveedor, total, detallesStr) {
+            document.getElementById('detalle-id').textContent = id;
+            document.getElementById('detalle-proveedor').textContent = proveedor;
+            document.getElementById('detalle-total').textContent = total.toFixed(2);
+            const tbody = document.getElementById('detalle-body');
+            tbody.innerHTML = '';
+            const detalles = JSON.parse(detallesStr);
+            detalles.forEach(d => {
+                const tr = document.createElement('tr');
+                tr.style.borderBottom = '1px solid #f3f4f6';
+                tr.innerHTML = '<td style="padding:0.5rem;color:#374151;">' + d.producto + '</td>' +
+                    '<td style="padding:0.5rem;text-align:right;">' + d.cantidad + '</td>' +
+                    '<td style="padding:0.5rem;text-align:right;">L. ' + d.costo_unitario.toFixed(2) + '</td>' +
+                    '<td style="padding:0.5rem;text-align:right;font-weight:600;">L. ' + d.subtotal.toFixed(2) + '</td>';
+                tbody.appendChild(tr);
+            });
+            document.getElementById('detalle-modal').style.display = 'flex';
+        }
+
+        function cerrarDetalle() {
+            document.getElementById('detalle-modal').style.display = 'none';
+        }
+
+        cargarProveedores();
+        cargarHistorial();
+        lucide.createIcons();
+        setInterval(() => { const el = document.getElementById('current-time'); if(el) el.textContent = new Date().toLocaleDateString('es-ES', { year:'numeric', month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' }); }, 1000);
+    </script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JBPOS - Checador de Precios</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body { background: #f3f4f6; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; font-family: 'Inter', sans-serif; }
+        .checador-container { width: 500px; max-width: 95vw; }
+        .checador-card { background: white; border-radius: 1.5rem; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1), 0 10px 10px -5px rgba(0,0,0,0.04); padding: 2.5rem; text-align: center; }
+        .checador-title { font-size: 1.25rem; font-weight: 600; color: #6b7280; margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: center; gap: 0.5rem; }
+        .checador-input-wrap { background: #f9fafb; border: 2px solid #e5e7eb; border-radius: 99px; padding: 0.75rem 1.5rem; display: flex; align-items: center; gap: 1rem; transition: border-color 0.2s; }
+        .checador-input-wrap:focus-within { border-color: #3b82f6; }
+        .checador-input-wrap i { color: #9ca3af; width: 24px; }
+        .checador-input { border: none; background: transparent; outline: none; flex: 1; font-size: 1.5rem; font-family: inherit; color: #111827; }
+        .checador-input::placeholder { color: #9ca3af; }
+        .checador-result { display: none; margin-top: 2rem; padding-top: 2rem; border-top: 1px solid #e5e7eb; }
+        .checador-result.visible { display: block; }
+        .checador-producto { font-size: 1.75rem; font-weight: 600; color: #111827; margin-bottom: 0.5rem; }
+        .checador-codigo { font-size: 1rem; color: #6b7280; margin-bottom: 1.5rem; }
+        .checador-precio-wrap { background: linear-gradient(135deg, #059669, #10b981); color: white; border-radius: 1rem; padding: 2rem; margin-top: 1rem; }
+        .checador-precio-label { font-size: 0.875rem; text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.9; }
+        .checador-precio { font-size: 4.5rem; font-weight: 800; line-height: 1; margin: 0.5rem 0; }
+        .checador-stock { font-size: 1rem; color: #374151; margin-top: 1rem; display: flex; justify-content: center; gap: 2rem; }
+        .checador-stock span { display: flex; align-items: center; gap: 0.5rem; }
+        .checador-stock i { width: 18px; }
+        .checador-error { display: none; margin-top: 2rem; padding: 1.5rem; background: #fef2f2; color: #dc2626; border-radius: 1rem; font-size: 1.125rem; }
+        .checador-error.visible { display: block; }
+        .checador-footer { margin-top: 1.5rem; display: flex; gap: 1rem; justify-content: center; }
+        .btn-back { background: white; border: 2px solid #e5e7eb; padding: 0.75rem 1.5rem; border-radius: 99px; font-family: inherit; font-size: 1rem; font-weight: 500; color: #374151; cursor: pointer; text-decoration: none; display: flex; align-items: center; gap: 0.5rem; }
+        .btn-back:hover { background: #f9fafb; }
+    </style>
+</head>
+<body>
+    <div class="checador-container">
+        <div class="checador-card">
+            <div class="checador-title">
+                <i data-lucide="search" style="width:24px;"></i> Checador de Precios
+            </div>
+
+            <div class="checador-input-wrap">
+                <i data-lucide="barcode"></i>
+                <input type="text" id="checador-input" class="checador-input" placeholder="Escanee o escriba código/nombre..." autocomplete="off" autofocus>
+            </div>
+
+            <div class="checador-result" id="checador-result">
+                <div class="checador-producto" id="ch-producto"></div>
+                <div class="checador-codigo" id="ch-codigo"></div>
+                <div class="checador-precio-wrap">
+                    <div class="checador-precio-label">Precio de Venta</div>
+                    <div class="checador-precio" id="ch-precio">L. 0.00</div>
+                </div>
+                <div class="checador-stock">
+                    <span><i data-lucide="package" style="color:#6b7280;"></i> Stock: <strong id="ch-stock">0</strong></span>
+                    <span><i data-lucide="tag" style="color:#6b7280;"></i> Costo: <strong id="ch-costo">L. 0.00</strong></span>
+                </div>
+                <div class="checador-stock" style="margin-top:0.5rem; color:#6b7280;">
+                    <span><i data-lucide="layers" style="color:#6b7280;"></i> Categoría: <strong id="ch-categoria">-</strong></span>
+                </div>
+            </div>
+
+            <div class="checador-error" id="checador-error">
+                <i data-lucide="alert-circle"></i> Producto no encontrado
+            </div>
+
+            <div class="checador-footer">
+                <a href="/productos" class="btn-back"><i data-lucide="arrow-left"></i> Volver a Productos</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/checador_precios.js') }}"></script>
+    <script>lucide.createIcons();</script>
+</body>
+</html>

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JBPOS - Productos</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <div class="app-container">
+        <header class="top-bar glass-panel">
+            <div class="logo-area">
+                <div class="logo-icon" style="background-color: var(--accent-green);"><i data-lucide="boxes"></i></div>
+                <h1 class="logo-text">PRODUCTOS</h1>
+            </div>
+            <nav class="main-nav">
+                <a href="/" class="nav-link">Caja</a>
+                <a href="/productos" class="nav-link active">Productos</a>
+                <a href="/ventas" class="nav-link">Ventas</a>
+                <a href="/compras" class="nav-link">Compras</a>
+                <a href="/empresa" class="nav-link">Empresa</a>
+                <a href="#" class="nav-link">Usuarios</a>
+            </nav>
+            <div class="clock-area">
+                <i data-lucide="clock"></i>
+                <span id="current-time"></span>
+                <a href="/logout" class="btn-logout-header" title="Cerrar sesión"><i data-lucide="log-out" style="width:18px;height:18px;"></i></a>
+            </div>
+        </header>
+        <main class="catalog-main glass-panel">
+            <div class="catalog-toolbar">
+                <h2 style="font-size:1.25rem;font-weight:700;color:#111827;">Módulo de Productos</h2>
+                <div class="catalog-toolbar-actions">
+                    <span class="catalog-count" style="font-size:0.85rem;color:var(--text-muted);">Gestión de inventario</span>
+                </div>
+            </div>
+            <div class="ventas-grid">
+                <a href="/productos/catalogo" class="vg-btn">
+                    <div class="vg-icon" style="color:#f59e0b;background:#fef3c7;"><i data-lucide="package"></i></div>
+                    <span class="vg-title">Catálogo de productos</span>
+                    <span class="vg-desc">Ver, buscar y administrar productos</span>
+                </a>
+                <a href="/productos/nuevo" class="vg-btn">
+                    <div class="vg-icon" style="color:#10b981;background:#dcfce7;"><i data-lucide="plus-square"></i></div>
+                    <span class="vg-title">Nuevo producto</span>
+                    <span class="vg-desc">Agregar un producto nuevo</span>
+                </a>
+                <a href="#" class="vg-btn">
+                    <div class="vg-icon" style="color:#eab308;background:#fef9c3;"><i data-lucide="layers"></i></div>
+                    <span class="vg-title">Nuevo producto kit</span>
+                    <span class="vg-desc">Crear productos compuestos</span>
+                </a>
+                <a href="#" class="vg-btn">
+                    <div class="vg-icon" style="color:#8b5cf6;background:#ede9fe;"><i data-lucide="history"></i></div>
+                    <span class="vg-title">Historial E/S</span>
+                    <span class="vg-desc">Movimientos de inventario</span>
+                </a>
+                <a href="#" class="vg-btn">
+                    <div class="vg-icon" style="color:#ec4899;background:#fce7f3;"><i data-lucide="inbox"></i></div>
+                    <span class="vg-title">Productos Recepción</span>
+                    <span class="vg-desc">Productos por recibir</span>
+                </a>
+                <a href="#" class="vg-btn">
+                    <div class="vg-icon" style="color:#eab308;background:#fef9c3;"><i data-lucide="scale"></i></div>
+                    <span class="vg-title">Catálogo de Unidades</span>
+                    <span class="vg-desc">Unidades de medida</span>
+                </a>
+                <a href="#" class="vg-btn">
+                    <div class="vg-icon" style="color:#10b981;background:#dcfce7;"><i data-lucide="percent"></i></div>
+                    <span class="vg-title">Catálogo de impuestos</span>
+                    <span class="vg-desc">Impuestos y tasas</span>
+                </a>
+                <a href="#" class="vg-btn">
+                    <div class="vg-icon" style="color:#ef4444;background:#fee2e2;"><i data-lucide="clipboard-list"></i></div>
+                    <span class="vg-title">Nuevo Inventario</span>
+                    <span class="vg-desc">Conteo físico de inventario</span>
+                </a>
+                <a href="#" class="vg-btn">
+                    <div class="vg-icon" style="color:#f97316;background:#ffedd5;"><i data-lucide="archive"></i></div>
+                    <span class="vg-title">Historial de Inventarios</span>
+                    <span class="vg-desc">Conteos anteriores</span>
+                </a>
+                <a href="#" class="vg-btn">
+                    <div class="vg-icon" style="color:#ef4444;background:#fee2e2;"><i data-lucide="tag"></i></div>
+                    <span class="vg-title">Promoción de productos</span>
+                    <span class="vg-desc">Descuentos y ofertas</span>
+                </a>
+                <a href="#" class="vg-btn">
+                    <div class="vg-icon" style="color:#f59e0b;background:#fef3c7;"><i data-lucide="alert-triangle"></i></div>
+                    <span class="vg-title">Inventario bajo</span>
+                    <span class="vg-desc">Productos con stock mínimo</span>
+                </a>
+                <a href="#" class="vg-btn">
+                    <div class="vg-icon" style="color:#0ea5e9;background:#e0f2fe;"><i data-lucide="clock"></i></div>
+                    <span class="vg-title">Productos caducados</span>
+                    <span class="vg-desc">Productos vencidos</span>
+                </a>
+                <a href="#" class="vg-btn">
+                    <div class="vg-icon" style="color:#64748b;background:#f1f5f9;"><i data-lucide="barcode"></i></div>
+                    <span class="vg-title">Código de barras</span>
+                    <span class="vg-desc">Generar e imprimir códigos</span>
+                </a>
+                <a href="/productos/checador-precios" class="vg-btn">
+                    <div class="vg-icon" style="color:#64748b;background:#f1f5f9;"><i data-lucide="search"></i></div>
+                    <span class="vg-title">Checador de precios</span>
+                    <span class="vg-desc">Consultar precio de productos</span>
+                </a>
+                <a href="/productos/categorias" class="vg-btn">
+                    <div class="vg-icon" style="color:#3b82f6;background:#dbeafe;"><i data-lucide="list"></i></div>
+                    <span class="vg-title">Categorías</span>
+                    <span class="vg-desc">Administrar categorías</span>
+                </a>
+            </div>
+        </main>
+    </div>
+    <script>
+        lucide.createIcons();
+        setInterval(() => { const el = document.getElementById('current-time'); if(el) el.textContent = new Date().toLocaleDateString('es-ES', { year:'numeric', month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' }); }, 1000);
+    </script>
+</body>
+</html>
